@@ -398,11 +398,30 @@ const transport=window.__transport||(async(action,token,p)=>{
 async function call(action,p,retry){
   let r;
   try{r=await transport(action,TOKEN,p||{})}catch(e){throw new Error(e.message&&/fetch/i.test(e.message)?'No connection to the server. Check your internet and try again.':e.message)}
-  if(r&&r.ok)return r.data;
+  if(r&&r.ok){if(MUT[action])forget(action);return r.data}
   if(r&&r.error==='SESSION'&&!retry&&ME&&ME.role==='student'&&await renewSession())return call(action,p,true);
   if(r&&r.error==='SESSION'){signOut();throw new Error('Your session ended. Please sign in again.')}
   throw new Error(r&&r.error||'Something went wrong.');
 }
+/* Quick-load cache: shows the last copy at once, then refreshes in the background */
+let C={},RK=new Set();
+const MUT={post:['posts'],moderate:['posts'],appeal:['myAppeals','appeals','overview'],resolve:['appeals','myAppeals','overview'],score:['toMark','gradebook','overview'],examScore:['gradebook'],submitQuiz:['grades','overview','ia-'],submitTicket:['toMark','overview'],submitPost:['toMark','overview'],addQuestion:['questions','ia-'],deleteQuestion:['questions','ia-'],addStudents:['gradebook','attendance-'],resetStudent:['gradebook','attendance-'],saveAttendance:['gradebook','attendance-'],scoreInclass:['gradebook','attendance-'],makeGroups:['attendance-'],setOpen:['overview'],setWeek:['overview','attendance-']};
+const saveC=()=>{try{store.set('epp_cache',JSON.stringify({token:TOKEN,c:C}))}catch(e){}};
+const loadC=()=>{try{const x=JSON.parse(store.get('epp_cache')||'null');C=x&&x.token===TOKEN?x.c:{}}catch(e){C={}}};
+const typing=()=>document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+function forget(action){(MUT[action]||[]).forEach(k=>Object.keys(C).forEach(x=>{if(x===k||(k.endsWith('-')&&x.startsWith(k)))delete C[x]}));saveC()}
+async function getData(key,action,p){
+  RK.add(key);const c=C[key];
+  if(c&&Date.now()-c.t<8000)return c.v;
+  if(c){bgFetch(key,action,p);return c.v}
+  const v=await call(action,p);C[key]={v,t:Date.now()};saveC();return v;
+}
+const inflight={};
+function bgFetch(key,action,p){
+  if(inflight[key])return;inflight[key]=1;
+  call(action,p).then(v=>{const old=C[key]?JSON.stringify(C[key].v):'';C[key]={v,t:Date.now()};saveC();if(JSON.stringify(v)!==old&&RK.has(key)&&!typing())render()}).catch(()=>{}).finally(()=>{inflight[key]=0});
+}
+function prefetch(){call('prefetch').then(d=>{const t=Date.now();Object.keys(d).forEach(k=>C[k]={v:d[k],t});saveC()}).catch(()=>{})}
 /* Firebase sign-in */
 let FB=null;
 function fb(){
@@ -485,7 +504,7 @@ $('loginBtn').onclick=e=>busy(e.currentTarget,async()=>{
 ['le','lp','lle','lpin'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()}));
 ['rn','re','rp','rp2'].forEach(i=>$(i).addEventListener('input',()=>$('rerr').textContent=''));
 ['le','lp','lle','lpin'].forEach(i=>$(i).addEventListener('input',()=>$('lerr').textContent=''));
-function signOut(){TOKEN=null;$('notice').hidden=true;store.del('epp_token');store.del('epp_boot');ME=null;B=null;clearInterval(timer);clearInterval(poll);try{if(FB||window.firebase)fb().signOut()}catch(e){}setRole('student');$('appView').hidden=true;$('loginView').hidden=false}
+function signOut(){C={};store.del('epp_cache');TOKEN=null;$('notice').hidden=true;store.del('epp_token');store.del('epp_boot');ME=null;B=null;clearInterval(timer);clearInterval(poll);try{if(FB||window.firebase)fb().signOut()}catch(e){}setRole('student');$('appView').hidden=true;$('loginView').hidden=false}
 $('logout').onclick=signOut;
 
 let poll=null,lastOpen='';
@@ -493,15 +512,18 @@ function startPoll(){clearInterval(poll);if(ME.role!=='student')return;lastOpen=
   poll=setInterval(async()=>{if(document.hidden)return;try{const st=await call('status');const k=JSON.stringify([st.week,st.open]);if(k!==lastOpen){lastOpen=k;await refresh();drawNav();const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);if(!typing&&(view==='dashboard'||view==='learning'))render();toast('Your class page was updated')}}catch(e){}},30000)}
 async function start(){
   $('loginView').hidden=true;$('appView').hidden=false;$('view').innerHTML='<div class="loading">Loading your class…</div>';
+  loadC();
   const cached=(()=>{try{const c=JSON.parse(store.get('epp_boot')||'null');return c&&c.token===TOKEN?c.b:null}catch(e){return null}})();
   if(cached){B=cached;ME=B.user;paintUser();PREVIEW=false;go(ME.role==='lecturer'?'lecturer':'dashboard')}
   try{B=await call('boot');ME=B.user;store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){if(!cached)showLogin();return}
-  if(cached){drawNav();if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render();startPoll();return}
+  if(B.grades)C.grades={v:B.grades,t:Date.now()};
+  prefetch();
+  if(cached){drawNav();if(!typing())render();startPoll();return}
   $('loginView').hidden=true;$('appView').hidden=false;
   paintUser();PREVIEW=false;go(ME.role==='lecturer'?'lecturer':'dashboard');startPoll();
 }
 function paintUser(){$('avatar').textContent=ME.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();$('uname').textContent=ME.name}
-async function refresh(){B=await call('boot');ME=B.user;try{store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){}}
+async function refresh(){B=await call('boot');ME=B.user;if(B.grades)C.grades={v:B.grades,t:Date.now()};try{store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){}}
 let PREVIEW=false,prevFrom=null;
 
 /* ---------- nav ---------- */
@@ -520,7 +542,7 @@ function drawNav(){
 function go(v,a){view=v;arg=a;clearInterval(timer);drawNav();render();window.scrollTo(0,0)}
 const asStudent=()=>ME.role!=='lecturer'||PREVIEW;
 async function render(){
-  const el=$('view');
+  const el=$('view');RK=new Set();
   try{const h=await P[view](arg);if(typeof h==='string')el.innerHTML=h;if(P[view].after)P[view].after(arg)}
   catch(e){el.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`}
 }
@@ -702,7 +724,7 @@ const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>
 const SPACES=['General questions','Weekly study group','Assignment support','Lecturer announcements'];
 let space='All';
 P.discussion=async()=>{
-  const posts=await call('posts');const lec=ME.role==='lecturer';
+  const posts=await getData('posts','posts');const lec=ME.role==='lecturer';
   const list=posts.filter(p=>space==='All'||p.space===space);
   return `<div class="pagehead"><div><h1>Discussion</h1><p>Ask questions, share examples and help each other.</p></div><button class="btn" data-a="newpost">${I('plus')}New discussion</button></div>
 <div id="newBox"></div>
@@ -716,7 +738,7 @@ ${p.replies.map(r=>`<div class="reply"><div class="meta">${esc(r.name)}${r.role=
 
 /* ---------- grades ---------- */
 P.grades=async()=>{
-  const [g,aps]=await Promise.all([call('grades'),call('myAppeals')]);
+  const [g,aps]=await Promise.all([getData('grades','grades'),getData('myAppeals','myAppeals')]);
   return `<div class="pagehead"><div><h1>Grades &amp; Learning Analytics</h1><p>Weighted as in the syllabus. Your lowest review quiz is dropped.</p></div></div>
 <div class="stats"><div class="stat"><div class="bubble">${I('star')}</div><div><strong>${g.total==null?'–':g.total}</strong><span class="muted small">Grade so far</span></div></div>
 <div class="stat"><div class="bubble">${I('device-gamepad-2')}</div><div><strong>${g.quizzes.length}</strong><span class="muted small">Review quizzes</span></div></div>
@@ -749,7 +771,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 /* ---------- lecturer panel ---------- */
 const TILES=[['lecLive','player-play','Live class','Run the session: timer, open and close tasks, attendance, groups, in-class scores.'],['lecWeeks','calendar-week','Course & materials','Edit each week\'s topic, outcomes, materials, tasks and date.'],['lecAssess','list-check','Assignments & quizzes','Question bank for pre-lesson checks, review quizzes and mocks, with item analysis.'],['lecMark','checkbox','Marking','Score exit tickets (0–2) and post-lesson tasks (rubric /16).'],['lecStudents','users','Student progress','Gradebook with syllabus weights, exam scores and the roster.'],['discussion','messages','Discussion moderation','Reply, pin or hide posts.'],['lecSchedule','speakerphone','Calendar & announcements','Post announcements and add calendar events.'],['lecAppeals','message-report','Appeals','Accept or reject students\' mark appeals.']];
 P.lecturer=async()=>{
-  const o=await call('overview');const st=o.settings;
+  const o=await getData('overview','overview');const st=o.settings;
   return `<div class="welcome" style="min-height:0"><div class="small muted">LECTURER WORKSPACE</div><h1>Week ${st.week}: ${esc((B.weeks[st.week-1]||{}).title)}</h1><p>${o.students} students · ${esc(st.course)} · ${esc(st.semester)}</p><button class="btn" data-go="lecLive">${I('player-play')}Start live class</button></div>
 <div class="stats"><div class="stat"><div class="bubble">${I('headphones')}</div><div><strong>${o.done.pre}/${o.students}</strong><span class="muted small">Pre-lesson done</span></div></div>
 <div class="stat"><div class="bubble">${I('device-gamepad-2')}</div><div><strong>${o.done.quiz}/${o.students}</strong><span class="muted small">Quiz taken</span></div></div>
@@ -760,7 +782,7 @@ P.lecturer=async()=>{
 const back=`<button class="btn ghost" data-go="lecturer">${I('arrow-left')}Lecturer Panel</button>`;
 
 P.lecLive=async()=>{
-  const st=B.settings,a=await call('attendance',{week:st.week});LIVE=a;
+  const st=B.settings,a=await getData('attendance-'+st.week,'attendance',{week:st.week});LIVE=a;
   const m=Math.floor(live.left/60),s=live.left%60;
   const groups={};a.groups.forEach(g=>{(groups[g.group]=groups[g.group]||[]).push(g)});
   const name=e=>(a.roster.find(r=>r.email===e)||{}).name||e;
@@ -810,7 +832,7 @@ function typeFields(){
 }
 P.lecAssess=async()=>{
   const st=B.settings;qWeek=qWeek||st.week;const set=curSet();
-  const [qs,an]=await Promise.all([call('questions'),call('itemAnalysis',{set})]);
+  const [qs,an]=await Promise.all([getData('questions','questions'),getData('ia-'+set,'itemAnalysis',{set})]);
   const cur=qs.filter(q=>q.set===set);
   const where=qKind==='pre'?'Learning Room → task 1, when you open the pre-lesson check':qKind==='quiz'?'Learning Room → task 2, when you open the review quiz in class':qKind==='practice'?'Learning Room → "Extra practice", from that week on':'Learning Room → Mock tests';
   const ansOf=q=>{const t=q.type||'mcq';if(t==='mcq')return [q.a,q.b,q.c,q.d][Number(q.answer)];if(t==='tf')return Number(q.answer)?'False':'True';if(t==='match')return String(q.pairs||'').split('\n').filter(Boolean).length+' pairs';return String(q.accept||'').split('|').join(' / ')};
@@ -833,7 +855,7 @@ P.lecAssess.after=()=>{
 };
 let markKind='ticket',markAll=false;
 P.lecMark=async()=>{
-  const all=await call('toMark');const st=B.settings;
+  const all=await getData('toMark','toMark');const st=B.settings;
   const list=all.filter(r=>r.kind===markKind&&(markAll||r.score===''||r.score==null)).sort((x,y)=>((x.score===''||x.score==null)?0:1)-((y.score===''||y.score==null)?0:1));
   let body;
   if(markKind==='ticket')body=list.map(r=>`<div class="row"><div class="grow">${esc(r.name)} · Week ${esc(r.week)}<small class="ipa">${esc(r.answer)}</small></div><div style="display:flex;gap:4px">${[0,1,2].map(v=>`<button class="btn sm ${String(r.score)===String(v)?'on':'ghost'}" data-a="tkScore" data-id="${esc(r.id)}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
@@ -846,7 +868,7 @@ P.lecMark=async()=>{
 };
 
 P.lecStudents=async()=>{
-  const gb=await call('gradebook');GB=gb;
+  const gb=await getData('gradebook','gradebook');GB=gb;
   const head=gb[0]?gb[0].components:[];
   return `<div class="pagehead"><div><h1>Student progress</h1><p>Weighted as in the syllabus · lowest review quiz dropped · type UTS and UAS scores out of 100. The Master sheet updates automatically.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-a="master">${I('refresh')}Refresh Master sheet</button><button class="btn secondary" data-a="csv">${I('copy')}Copy as CSV</button>${back}</div></div>
 <div class="tablewrap"><table><thead><tr><th>Student</th>${head.map(c=>`<th class="n">${c.label}<br>${c.weight}%</th>`).join('')}<th class="n">So far</th></tr></thead><tbody>${gb.filter(s=>s.email).map(s=>`<tr><td style="white-space:nowrap">${esc(s.name)}<div class="small muted">${esc(s.email)}</div></td>${s.components.map(c=>c.key==='uts'||c.key==='uas'?`<td class="n"><input class="exam" data-k="${c.key}" data-e="${esc(s.email)}" value="${c.value==null?'':c.value}" inputmode="decimal" style="width:70px;padding:6px;font-size:14px"></td>`:`<td class="n">${c.value==null?'–':c.value}</td>`).join('')}<td class="n"><b>${s.total==null?'–':s.total}</b></td></tr>`).join('')}</tbody></table></div>
@@ -866,7 +888,7 @@ ${B.events.map(e=>`<div class="row"><div class="grow"><b>${esc(e.title)}</b><sma
 };
 
 P.lecAppeals=async()=>{
-  const aps=await call('appeals');
+  const aps=await getData('appeals','appeals');
   return `<div class="pagehead"><div><h1>Appeals</h1><p>Students have three days to appeal a mark.</p></div>${back}</div>
 <div class="card">${aps.map(a=>`<div class="row"><div class="grow"><b>${esc(a.name)}</b> · ${esc(a.item)} · ${esc(a.ts)}<small>${esc(a.reason)}</small>${a.status==='open'?`<input id="ap_${esc(a.id)}" placeholder="Reply to the student (optional)" style="margin-top:6px">`:a.reply?`<small><b>Reply:</b> ${esc(a.reply)}</small>`:''}</div>${a.status==='open'?`<button class="btn sm" data-a="resolve" data-id="${esc(a.id)}" data-s="accepted">${I('check')}Accept</button><button class="btn ghost sm" data-a="resolve" data-id="${esc(a.id)}" data-s="rejected">${I('x')}Reject</button>`:`<span class="tag ${a.status==='accepted'?'green':'red'}">${esc(a.status)}</span>`}</div>`).join('')||'<p class="muted">No appeals.</p>'}</div>`;
 };
