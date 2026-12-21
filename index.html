@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Phonetics · English Literature JIU</title>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fredoka:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--navy:#123d78;--blue:#1768c5;--pale:#eef4ff;--ink:#152744;--muted:#5f6f88;--line:#e1e8f3;--bg:#f7f9fd;--card:#fff;--green:#168564;--greenbg:#e5f7f0;--orange:#a56a13;--orangebg:#fff3df;--red:#c0392b;--redbg:#fdecea}
+*{box-sizing:border-box;min-width:0}
+.i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,"Segoe UI",sans-serif}
+.ipa{font-family:"Noto Sans","Segoe UI","Lucida Sans Unicode",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+.btn{border:0;background:var(--blue);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;min-height:42px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn.secondary{background:#edf4ff;color:var(--blue);border:1px solid #d5e5ff}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--line)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:13px}
+.btn.on{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.tag{font-size:12px;padding:3px 10px;border-radius:20px;background:#eaf2ff;color:#245b9b;white-space:nowrap;display:inline-block}
+.tag.green{background:var(--greenbg);color:var(--green)}.tag.orange{background:var(--orangebg);color:var(--orange)}.tag.grey{background:#eef1f5;color:var(--muted)}.tag.red{background:var(--redbg);color:var(--red)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.err{color:var(--red);font-size:13px;margin-top:6px;min-height:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}.card h2 .i{color:var(--blue)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2>.card,.g3>.card{margin-bottom:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
+.bubble{width:42px;height:42px;border-radius:13px;background:#eaf2ff;display:grid;place-items:center;font-size:21px;color:var(--blue);flex:none}
+.stat strong{font-size:23px;display:block;line-height:1.2}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf1f6;flex-wrap:wrap}
+.row:first-of-type{border-top:0}.row .grow{flex:1;min-width:180px}.row small{display:block;color:var(--muted);font-size:13px}
+.progress{height:8px;background:#e7edf7;border-radius:20px;overflow:hidden;flex:1;min-width:80px}.progress i{display:block;height:100%;background:#2c7bd4;border-radius:20px}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.pagehead h1{margin:0;font-size:28px;letter-spacing:-.5px;line-height:1.15}.pagehead p{margin:5px 0 0;color:var(--muted)}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:15px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #edf1f6;font-size:14px;vertical-align:top}
+th{color:#71809a;background:#f8faff;font-size:12px;font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.notice{padding:12px 15px;border-radius:12px;background:#fff8e9;color:#805c1d;margin:12px 0;font-size:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ti-abc" viewBox="0 0 24 24"><path d="M3 16v-6a2 2 0 1 1 4 0v6" />
+  <path d="M3 13h4" />
+  <path d="M10 8v6a2 2 0 1 0 4 0v-1a2 2 0 1 0 -4 0v1" />
+  <path d="M20.732 12a2 2 0 0 0 -3.732 1v1a2 2 0 0 0 3.726 1.01" /></symbol><symbol id="ti-activity" viewBox="0 0 24 24"><path d="M3 12h4l3 8l4 -16l3 8h4" /></symbol><symbol id="ti-arrow-back-up" viewBox="0 0 24 24"><path d="M9 14l-4 -4l4 -4" />
+  <path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol><symbol id="ti-arrow-left" viewBox="0 0 24 24"><path d="M5 12l14 0" />
+  <path d="M5 12l6 6" />
+  <path d="M5 12l6 -6" /></symbol><symbol id="ti-arrows-exchange" viewBox="0 0 24 24"><path d="M7 10h14l-4 -4" />
+  <path d="M17 14h-14l4 4" /></symbol><symbol id="ti-arrows-shuffle" viewBox="0 0 24 24"><path d="M18 4l3 3l-3 3" />
+  <path d="M18 20l3 -3l-3 -3" />
+  <path d="M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5" />
+  <path d="M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3" /></symbol><symbol id="ti-backspace" viewBox="0 0 24 24"><path d="M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-11l-5 -5a1.5 1.5 0 0 1 0 -2l5 -5z" />
+  <path d="M12 10l4 4m0 -4l-4 4" /></symbol><symbol id="ti-barbell" viewBox="0 0 24 24"><path d="M2 12h1" />
+  <path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2" />
+  <path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z" />
+  <path d="M9 12h6" />
+  <path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z" />
+  <path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2" />
+  <path d="M22 12h-1" /></symbol><symbol id="ti-books" viewBox="0 0 24 24"><path d="M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
+  <path d="M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
+  <path d="M5 8h4" />
+  <path d="M9 16h4" />
+  <path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z" />
+  <path d="M14 9l4 -1" />
+  <path d="M16 16l3.923 -.98" /></symbol><symbol id="ti-calendar" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" />
+  <path d="M16 3v4" />
+  <path d="M8 3v4" />
+  <path d="M4 11h16" />
+  <path d="M11 15h1" />
+  <path d="M12 15v3" /></symbol><symbol id="ti-calendar-event" viewBox="0 0 24 24"><path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+  <path d="M16 3l0 4" />
+  <path d="M8 3l0 4" />
+  <path d="M4 11l16 0" />
+  <path d="M8 15h2v2h-2z" /></symbol><symbol id="ti-calendar-plus" viewBox="0 0 24 24"><path d="M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5" />
+  <path d="M16 3v4" />
+  <path d="M8 3v4" />
+  <path d="M4 11h16" />
+  <path d="M16 19h6" />
+  <path d="M19 16v6" /></symbol><symbol id="ti-calendar-week" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" />
+  <path d="M16 3v4" />
+  <path d="M8 3v4" />
+  <path d="M4 11h16" />
+  <path d="M8 14v4" />
+  <path d="M12 14v4" />
+  <path d="M16 14v4" /></symbol><symbol id="ti-certificate" viewBox="0 0 24 24"><path d="M15 15m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+  <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5" />
+  <path d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73" />
+  <path d="M6 9l12 0" />
+  <path d="M6 12l3 0" />
+  <path d="M6 15l2 0" /></symbol><symbol id="ti-chart-bar" viewBox="0 0 24 24"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
+  <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
+  <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
+  <path d="M4 20h14" /></symbol><symbol id="ti-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol><symbol id="ti-checkbox" viewBox="0 0 24 24"><path d="M9 11l3 3l8 -8" />
+  <path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9" /></symbol><symbol id="ti-checklist" viewBox="0 0 24 24"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" />
+  <path d="M14 19l2 2l4 -4" />
+  <path d="M9 8h4" />
+  <path d="M9 12h2" /></symbol><symbol id="ti-checks" viewBox="0 0 24 24"><path d="M7 12l5 5l10 -10" />
+  <path d="M2 12l5 5m5 -5l5 -5" /></symbol><symbol id="ti-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6" /></symbol><symbol id="ti-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6" /></symbol><symbol id="ti-circle-number-1" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M10 10l2 -2v8" /></symbol><symbol id="ti-circle-number-2" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M10 8h3a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3" /></symbol><symbol id="ti-circle-number-3" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M10 9a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1" /></symbol><symbol id="ti-clipboard-check" viewBox="0 0 24 24"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />
+  <path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" />
+  <path d="M9 14l2 2l4 -4" /></symbol><symbol id="ti-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" /></symbol><symbol id="ti-clock-hour-4" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M12 12l3 2" />
+  <path d="M12 7v5" /></symbol><symbol id="ti-clock-play" viewBox="0 0 24 24"><path d="M12 7v5l2 2" />
+  <path d="M17 22l5 -3l-5 -3z" />
+  <path d="M13.017 20.943a9 9 0 1 1 7.831 -7.292" /></symbol><symbol id="ti-copy" viewBox="0 0 24 24"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" />
+  <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol><symbol id="ti-device-gamepad-2" viewBox="0 0 24 24"><path d="M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4z" />
+  <path d="M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232" />
+  <path d="M8 9v2" />
+  <path d="M7 10h2" />
+  <path d="M14 10h2" /></symbol><symbol id="ti-ear" viewBox="0 0 24 24"><path d="M6 10a7 7 0 1 1 13 3.6a10 10 0 0 1 -2 2a8 8 0 0 0 -2 3a4.5 4.5 0 0 1 -6.8 1.4" />
+  <path d="M10 10a3 3 0 1 1 5 2.2" /></symbol><symbol id="ti-edit" viewBox="0 0 24 24"><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
+  <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
+  <path d="M16 5l3 3" /></symbol><symbol id="ti-external-link" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+  <path d="M11 13l9 -9" />
+  <path d="M15 4h5v5" /></symbol><symbol id="ti-eye" viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol><symbol id="ti-eye-off" viewBox="0 0 24 24"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" />
+  <path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" />
+  <path d="M3 3l18 18" /></symbol><symbol id="ti-file" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /></symbol><symbol id="ti-flame" viewBox="0 0 24 24"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z" /></symbol><symbol id="ti-gavel" viewBox="0 0 24 24"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" />
+  <path d="M6 9l4 4" />
+  <path d="M13 10l-4 -4" />
+  <path d="M3 21h7" />
+  <path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0z" /></symbol><symbol id="ti-headphones" viewBox="0 0 24 24"><path d="M4 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" />
+  <path d="M15 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" />
+  <path d="M4 15v-3a8 8 0 0 1 16 0v3" /></symbol><symbol id="ti-id-badge-2" viewBox="0 0 24 24"><path d="M7 12h3v4h-3z" />
+  <path d="M10 6h-6a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1 -1v-12a1 1 0 0 0 -1 -1h-6" />
+  <path d="M10 3m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
+  <path d="M14 16h2" />
+  <path d="M14 12h4" /></symbol><symbol id="ti-keyboard" viewBox="0 0 24 24"><path d="M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z" />
+  <path d="M6 10l0 .01" />
+  <path d="M10 10l0 .01" />
+  <path d="M14 10l0 .01" />
+  <path d="M18 10l0 .01" />
+  <path d="M6 14l0 .01" />
+  <path d="M18 14l0 .01" />
+  <path d="M10 14l4 .01" /></symbol><symbol id="ti-layout-dashboard" viewBox="0 0 24 24"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+  <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" />
+  <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+  <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></symbol><symbol id="ti-list-check" viewBox="0 0 24 24"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5" />
+  <path d="M3.5 11.5l1.5 1.5l2.5 -2.5" />
+  <path d="M3.5 17.5l1.5 1.5l2.5 -2.5" />
+  <path d="M11 6l9 0" />
+  <path d="M11 12l9 0" />
+  <path d="M11 18l9 0" /></symbol><symbol id="ti-list-details" viewBox="0 0 24 24"><path d="M13 5h8" />
+  <path d="M13 9h5" />
+  <path d="M13 15h8" />
+  <path d="M13 19h5" />
+  <path d="M3 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
+  <path d="M3 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /></symbol><symbol id="ti-logout" viewBox="0 0 24 24"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
+  <path d="M9 12h12l-3 -3" />
+  <path d="M18 15l3 -3" /></symbol><symbol id="ti-message-circle" viewBox="0 0 24 24"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></symbol><symbol id="ti-message-report" viewBox="0 0 24 24"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
+  <path d="M12 8v3" />
+  <path d="M12 14v.01" /></symbol><symbol id="ti-messages" viewBox="0 0 24 24"><path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
+  <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" /></symbol><symbol id="ti-microphone" viewBox="0 0 24 24"><path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z" />
+  <path d="M5 10a7 7 0 0 0 14 0" />
+  <path d="M8 21l8 0" />
+  <path d="M12 17l0 4" /></symbol><symbol id="ti-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+  <path d="M13.5 6.5l4 4" /></symbol><symbol id="ti-percentage" viewBox="0 0 24 24"><path d="M17 17m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  <path d="M7 7m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  <path d="M6 18l12 -12" /></symbol><symbol id="ti-pin" viewBox="0 0 24 24"><path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4" />
+  <path d="M9 15l-4.5 4.5" />
+  <path d="M14.5 4l5.5 5.5" /></symbol><symbol id="ti-player-pause" viewBox="0 0 24 24"><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" />
+  <path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /></symbol><symbol id="ti-player-play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol><symbol id="ti-player-skip-forward" viewBox="0 0 24 24"><path d="M4 5v14l12 -7z" />
+  <path d="M20 5l0 14" /></symbol><symbol id="ti-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" />
+  <path d="M5 12l14 0" /></symbol><symbol id="ti-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+  <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol><symbol id="ti-school" viewBox="0 0 24 24"><path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" />
+  <path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" /></symbol><symbol id="ti-speakerphone" viewBox="0 0 24 24"><path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8h0l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" /></symbol><symbol id="ti-star" viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></symbol><symbol id="ti-target-arrow" viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  <path d="M12 7a5 5 0 1 0 5 5" />
+  <path d="M13 3.055a9 9 0 1 0 7.941 7.945" />
+  <path d="M15 6v3h3l3 -3h-3v-3z" />
+  <path d="M15 9l-3 3" /></symbol><symbol id="ti-ticket" viewBox="0 0 24 24"><path d="M15 5l0 2" />
+  <path d="M15 11l0 2" />
+  <path d="M15 17l0 2" />
+  <path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2" /></symbol><symbol id="ti-toggle-left" viewBox="0 0 24 24"><path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M2 6m0 6a6 6 0 0 1 6 -6h8a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6z" /></symbol><symbol id="ti-toggle-right" viewBox="0 0 24 24"><path d="M16 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M2 6m0 6a6 6 0 0 1 6 -6h8a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6z" /></symbol><symbol id="ti-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" />
+  <path d="M10 11l0 6" />
+  <path d="M14 11l0 6" />
+  <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+  <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="ti-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 9l5 -5l5 5" />
+  <path d="M12 4l0 12" /></symbol><symbol id="ti-user-check" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4" />
+  <path d="M15 19l2 2l4 -4" /></symbol><symbol id="ti-user-plus" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+  <path d="M16 19h6" />
+  <path d="M19 16v6" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4" /></symbol><symbol id="ti-users" viewBox="0 0 24 24"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+  <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></symbol><symbol id="ti-users-group" viewBox="0 0 24 24"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" />
+  <path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M17 10h2a2 2 0 0 1 2 2v1" />
+  <path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></symbol><symbol id="ti-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></symbol></defs></svg>
+
+<style>
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;position:relative}
+.login .art{background:linear-gradient(150deg,#0c427c,#2f7fd0);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.login .art h1{font-size:40px;line-height:1.05;margin:0 0 12px;letter-spacing:-1px}
+.login .art p{font-size:17px;opacity:.9;max-width:440px}
+.symbols{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.symbols span{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-size:24px}
+.login .form{display:flex;align-items:center;justify-content:center;padding:32px}
+.login .box{width:100%;max-width:400px}
+.seg{display:flex;background:#eef2f8;border-radius:12px;padding:4px;margin:16px 0}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--navy)}
+@media(max-width:820px){.login{grid-template-columns:1fr}.login .art{padding:28px}.login .art h1{font-size:30px}}
+</style>
+<div id="loginView" class="login" hidden>
+<div class="art"><div style="display:flex;align-items:center;gap:10px;font-weight:700"><svg class="i" style="font-size:30px" aria-hidden="true"><use href="#ti-ear"/></svg>LearnSpace · English Literature</div>
+<div><h1>English Phonetics</h1><p>Weekly listening, transcription and pronunciation practice with Collins, Mees &amp; Carley.</p>
+<div class="symbols ipa"><span>/θ/</span><span>/ð/</span><span>/ʃ/</span><span>/iː/</span><span>/ɪ/</span><span>/æ/</span><span>/ə/</span><span>/ŋ/</span></div></div>
+<p class="small" style="opacity:.8">Register once with your Gmail, then sign in.</p></div>
+<div class="form"><div class="box">
+<div id="pReg">
+<h2 style="font-size:26px;margin:0">Create your account</h2>
+<p class="muted small" style="margin:4px 0 12px">Choose your name, add your Gmail and set a password.</p>
+<label for="rn">Your name</label><select id="rn"><option value="">Loading names…</option></select>
+<label for="re">Gmail</label><input id="re" type="email" autocomplete="email" placeholder="yourname@gmail.com">
+<label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" autocomplete="new-password">
+<label for="rp2">Confirm password</label><input id="rp2" type="password" autocomplete="new-password">
+<div id="rerr" class="err"></div>
+<button class="btn" id="regBtn" style="width:100%;margin-top:14px">Register</button>
+<p class="small" style="text-align:center;margin-top:14px">Already registered? <a href="#" id="toSign">Sign in</a></p>
+</div>
+<div id="pSent" hidden>
+<h2 style="font-size:26px;margin:0">Check your Gmail</h2>
+<p>We sent a verification link to <b id="sentTo"></b>. Open it, then come back and sign in. Check your Spam folder if you can't find it.</p>
+<button class="btn" id="sentSign" style="width:100%">Go to sign in</button>
+<button class="btn ghost sm" id="resend" style="width:100%;margin-top:8px">Send the link again</button>
+<div id="sentMsg" class="small muted" style="margin-top:8px"></div>
+</div>
+<div id="pLink" hidden>
+<h2 style="font-size:26px;margin:0">Which name is yours?</h2>
+<p class="muted small" style="margin:4px 0 12px">Your Gmail is verified but not yet connected to a name on the class list.</p>
+<label for="kn">Your name</label><select id="kn"></select>
+<div id="kerr" class="err"></div>
+<button class="btn" id="linkBtn" style="width:100%;margin-top:14px">Continue</button>
+</div>
+<div id="pSign" hidden>
+<h2 style="font-size:26px;margin:0" id="lTitle">Sign in</h2>
+<p class="muted small" id="lSub" style="margin:4px 0 12px">Use the Gmail and password you registered.</p>
+<div id="notice" class="notice" hidden></div>
+<div id="fS"><label for="le">Gmail</label><input id="le" type="email" autocomplete="email"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">
+<p class="small" style="margin:8px 0 0"><a href="#" id="forgot">Forgot your password?</a></p></div>
+<div id="fL" hidden><label for="lle">Lecturer email</label><input id="lle" type="email" autocomplete="email"><label for="lpin">Lecturer PIN</label><input id="lpin" type="password" autocomplete="current-password"></div>
+<div id="lerr" class="err"></div>
+<button class="btn" id="loginBtn" style="width:100%;margin-top:14px">Sign in</button>
+<button class="btn ghost sm" id="resend2" style="width:100%;margin-top:8px" hidden>Send the verification link again</button>
+<button id="backS" class="btn ghost sm" style="width:100%;margin-top:8px" hidden>Back to student sign in</button>
+<p class="small" style="text-align:center;margin-top:14px" id="toRegP">New here? <a href="#" id="toReg">Create your account</a></p>
+</div>
+</div></div>
+<a href="#" id="adminLink" class="small" style="position:absolute;bottom:14px;right:20px;color:var(--muted);text-decoration:none">Admin</a>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 24px}.brand .i{font-size:30px;color:var(--blue)}.brand strong{display:block;font-size:19px}.brand small{color:var(--muted);font-size:11px}
+.navlabel{padding:12px 12px 6px;color:#8d9bb0;font-size:11px;font-weight:700}
+.nav{display:grid;gap:4px}
+.nav button{border:0;background:none;text-align:left;padding:11px 13px;border-radius:12px;color:#31425f;display:flex;align-items:center;gap:12px;font-weight:600}
+.nav button .i{font-size:19px}
+.nav button.active,.nav button:hover{background:var(--navy);color:#fff}
+.nav .count{margin-left:auto;background:#e95b67;color:#fff;border-radius:20px;padding:0 7px;font-size:11px}
+.sidebottom{margin-top:auto;background:#edf4ff;padding:15px;border-radius:16px;color:var(--navy);font-size:13px}
+main{padding:20px 28px 48px;max-width:1240px;width:100%}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.topbar .wk{font-weight:600;color:var(--navy)}
+.profile{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+.avatar{width:38px;height:38px;border-radius:50%;background:#dceaff;display:grid;place-items:center;font-weight:700;color:var(--navy)}
+.welcome{background:linear-gradient(100deg,#e8f1ff,#d6e7ff);border-radius:20px;padding:28px 30px;margin-bottom:16px;position:relative;overflow:hidden;min-height:180px}
+.welcome .deco{position:absolute;right:28px;top:22px;display:grid;grid-template-columns:repeat(3,58px);gap:8px;opacity:.9}
+.welcome .deco span{background:#fff;border-radius:12px;height:52px;display:grid;place-items:center;font-size:20px;color:var(--navy)}
+.welcome h1{font-size:30px;line-height:1.15;margin:6px 0;color:#102d59;max-width:560px}.welcome p{margin:6px 0 16px;color:#365579;max-width:560px}
+@media(max-width:900px){.app{display:block}.sidebar{height:auto;position:sticky;top:0;z-index:10;padding:8px;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.brand,.navlabel,.sidebottom{display:none}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;padding:8px 11px;flex:none}.nav .count{margin-left:4px}main{padding:14px}.welcome .deco{display:none}.welcome{padding:22px}.welcome h1{font-size:24px}}
+</style>
+<div id="appView" class="app" hidden>
+<aside class="sidebar">
+<div class="brand"><svg class="i" aria-hidden="true"><use href="#ti-ear"/></svg><div><strong>LearnSpace</strong><small>English Literature · JIU</small></div></div>
+<div class="navlabel">LEARNING</div>
+<nav class="nav" id="nav" aria-label="Main"></nav>
+<div class="sidebottom" id="sideNote"></div>
+</aside>
+<main>
+<header class="topbar"><span class="wk" id="topWeek"></span><div class="profile"><div class="avatar" id="avatar"></div><span id="uname"></span><button class="btn ghost sm" id="logout"><svg class="i" aria-hidden="true"><use href="#ti-logout"/></svg>Sign out</button></div></header>
+<div id="view"><div class="loading">Loading…</div></div>
+</main>
+</div>
+
+<style>
+.weeklist{display:grid;gap:6px}
+.wkbtn{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left;width:100%}
+.wkbtn b{width:34px;height:34px;border-radius:10px;background:#edf4ff;color:var(--blue);display:grid;place-items:center;flex:none;font-size:13px}
+.wkbtn.on{border:2px solid var(--blue)}.wkbtn:disabled{opacity:.55;cursor:default}
+.lr{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px}
+@media(max-width:900px){.lr{grid-template-columns:1fr}.weeklist{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px;scroll-snap-type:x mandatory}.wkbtn{flex:none;width:200px;scroll-snap-align:start}}
+.task{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid #edf1f6}
+.task:first-of-type{border-top:0}.task .grow{flex:1}.task h3{margin:0;font-size:15px}.task p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.keys button{min-width:38px;min-height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;padding:2px 7px}
+.mcq .q{font-weight:600;margin:16px 0 6px}
+.mcq label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+.mcq input{width:auto}
+.mcq label.right{border-color:var(--green);background:var(--greenbg)}.mcq label.wrong{border-color:var(--red);background:var(--redbg)}
+.qz{background:#46178f;color:#fff;font-family:Fredoka,Inter,sans-serif;border-radius:18px;padding:22px 18px 30px;min-height:70vh}
+.qz .in{max-width:760px;margin:auto}
+.xpbar{height:14px;background:#2d0d60;border-radius:8px;overflow:hidden;margin:8px 0 20px}.xpbar span{display:block;height:100%;background:#ffd400;transition:width .4s}
+.timer{width:58px;height:58px;border-radius:50%;background:#fff;color:#46178f;display:grid;place-items:center;font-size:24px;font-weight:600;flex:none}
+.qbox{background:#fff;color:#1b1b1b;border-radius:12px;padding:22px;text-align:center;font-size:23px;line-height:1.25;margin-bottom:18px;font-weight:500}
+.qbox small{display:block;font-size:14px;color:#666;margin-top:6px;font-weight:400}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opts button{border:0;color:#fff;font-size:21px;min-height:84px;border-radius:10px;display:flex;align-items:center;gap:12px;padding:12px 18px;text-align:left}
+.opts .sh{width:30px;height:30px;flex:none;background:rgba(255,255,255,.25);border-radius:6px;display:grid;place-items:center;font-size:16px}
+.o0{background:#e21b3c}.o1{background:#1368ce}.o2{background:#d89e00}.o3{background:#26890c}
+.opts button.dim{opacity:.35}
+.wbtn{background:#fff;color:#46178f;border:0;font-weight:600;font-family:inherit;border-radius:10px;padding:10px 18px;min-height:44px}
+.review{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;margin:8px 0;text-align:left;font-size:16px}
+.post{background:#fff;border:1px solid var(--line);padding:16px;border-radius:14px;margin-bottom:10px}
+.post h3{margin:0 0 4px;font-size:16px}.post p{margin:6px 0;color:#43546f;white-space:pre-wrap}
+.meta{font-size:12px;color:var(--muted)}
+.reply{border-left:3px solid #dceaff;padding:6px 0 6px 12px;margin:8px 0 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:84px;padding:7px;font-size:12px}
+.day b{display:block;margin-bottom:4px}.day.out{opacity:.4}.day.today{border:2px solid var(--blue)}
+.ev{border-radius:5px;padding:2px 5px;margin-top:3px;font-size:11px;background:#eaf2ff;color:#205d9e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.due{background:var(--orangebg);color:var(--orange)}.ev.exam{background:var(--redbg);color:var(--red)}.ev.event{background:var(--greenbg);color:var(--green)}
+.calh{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+@media(max-width:600px){.day{min-height:56px;padding:4px}.ev{font-size:0;height:6px;padding:0}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;display:block;width:100%}
+.tile .i{font-size:26px;color:var(--blue)}.tile h3{margin:8px 0 4px;font-size:16px}.tile p{color:var(--muted);font-size:14px;margin:0}
+.rub{display:grid;grid-template-columns:minmax(130px,1fr) repeat(4,40px);gap:4px;align-items:center;font-size:13px;margin-top:6px}
+.rub button{min-height:34px;border:1px solid var(--line);background:#fff;border-radius:8px}.rub button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stages{display:flex;gap:4px;margin:10px 0}
+.stages div{height:30px;border-radius:6px;background:#eef1f5;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden;white-space:nowrap;padding:0 4px}
+.stages div.done{background:var(--greenbg);color:var(--green)}.stages div.now{background:var(--blue);color:#fff}
+.big{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ipagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.ipagrid button{display:flex;flex-direction:column;align-items:center;min-height:62px;font-size:20px;border:1px solid var(--line);background:#fff;border-radius:10px;justify-content:center}
+.ipagrid small{font-size:11px;color:var(--muted);font-family:Inter,sans-serif}
+.check{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf1f6}.check input{width:auto}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I=n=>`<svg class="i" aria-hidden="true"><use href="#ti-${n}"/></svg>`;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2400)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const lines=s=>String(s||'').split('\n').filter(Boolean);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return store.m[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){store.m[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete store.m[k]}},m:{}};
+
+/* ===== Settings: paste your own values here ===== */
+const CONFIG={
+  API_URL:'https://script.google.com/a/macros/jiu.ac/s/AKfycbxiFNsOkorh5LUHRRoV9_-rRZhFVjzm2U7drioFUvqMRPajZy-K6ZuRjGw6YPYHUuAa3A/exec',
+  FIREBASE:{apiKey:'AIzaSyBtVmp-8KHOIK70evToRXov7YWn1B-pX-E',authDomain:'phonetics2026-b22cf.firebaseapp.com',projectId:'phonetics2026-b22cf',appId:'1:3832445130:web:1783c209e4b51eccaddc33'}
+};
+/* ================================================= */
+let TOKEN=store.get('epp_token'),ME=null,B=null,view='dashboard',arg=null,timer=null,live={stage:0,left:600,run:false,h:null},PUB=null;
+const transport=window.__transport||(async(action,token,p)=>{
+  const r=await fetch(CONFIG.API_URL,{method:'POST',body:JSON.stringify({action,token,p})});
+  if(!r.ok)throw new Error('The server did not answer ('+r.status+'). Try again.');
+  return r.json();
+});
+async function call(action,p,retry){
+  let r;
+  try{r=await transport(action,TOKEN,p||{})}catch(e){throw new Error(e.message&&/fetch/i.test(e.message)?'No connection to the server. Check your internet and try again.':e.message)}
+  if(r&&r.ok)return r.data;
+  if(r&&r.error==='SESSION'&&!retry&&ME&&ME.role==='student'&&await renewSession())return call(action,p,true);
+  if(r&&r.error==='SESSION'){signOut();throw new Error('Your session ended. Please sign in again.')}
+  throw new Error(r&&r.error||'Something went wrong.');
+}
+/* Firebase sign-in */
+let FB=null;
+function fb(){
+  if(FB)return FB;
+  if(window.__firebaseAuth){FB=window.__firebaseAuth;return FB}
+  if(!window.firebase)throw new Error('Sign-in is still loading. Try again in a moment.');
+  if(!firebase.apps.length)firebase.initializeApp(CONFIG.FIREBASE);
+  FB=firebase.auth();return FB;
+}
+const FBERR={'auth/email-already-in-use':'This Gmail already has an account. Sign in instead.','auth/invalid-email':'Enter a valid email address.','auth/weak-password':'Use a password of at least 8 characters.','auth/invalid-credential':'Gmail or password is not correct.','auth/wrong-password':'Gmail or password is not correct.','auth/user-not-found':'No account uses this Gmail. Create your account first.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.'};
+const fbMsg=e=>FBERR[e&&e.code]||(e&&e.message)||'Something went wrong.';
+const backUrl=()=>location.origin+location.pathname+'?verified=1';
+async function sendVerify(user){try{await user.sendEmailVerification({url:backUrl()})}catch(e){if(e&&e.code==='auth/unauthorized-continue-uri')await user.sendEmailVerification();else throw e}}
+async function renewSession(){try{const u=fb().currentUser;if(!u)return false;const r=await transport('session',null,{idToken:await u.getIdToken(true)});if(r.ok&&r.data.token){TOKEN=r.data.token;store.set('epp_token',TOKEN);return true}}catch(e){}return false}
+async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}finally{if(btn)btn.disabled=false}}
+
+/* ---------- static course info (syllabus v1.3) ---------- */
+const CPMK=['Explain accent variation in English, including GB, GA, second-language varieties and attitudes to accents.','Distinguish phonemes and allophones, and transcribe words and short connected speech using strong, weak and contracted forms.','Describe how speech is produced and classify English consonants and vowels by their articulation.','Recognise and produce the main features of connected speech, word stress, rhythm and basic intonation.','Relate English spelling to sound and analyse syllable structure, including consonant clusters.','Identify the pronunciation errors that most affect intelligibility and plan simple pronunciation practice.'];
+const WEIGHTS=[['Attendance and participation',10],['Pre-lesson tasks',5],['In-class activities',10],['Review quizzes and mock tests',10],['Exit tickets',5],['Post-lesson tasks',10],['Midterm exam (UTS)',25],['Final exam (UAS)',25]];
+const PATTERN=[['Opening and pre-lesson check',10,'Opening'],['Review quiz',15,'Quiz'],['Micro-input',20,'Input'],['Group task part 1',35,'Group task 1'],['Break',15,'Break'],['Group task part 2 and sharing',30,'Group task 2'],['Debrief',15,'Debrief'],['Exit ticket',10,'Exit ticket']];
+const POLICY=[['Late work','Pre-lesson tasks and exit tickets close on time. Post-lesson tasks up to 24 hours late lose 20%; after that, 0 unless documented.'],['Speaking in class','Speaking tasks are done first in pairs or small groups. No one is made to perform alone before they are ready.'],['AI use','No AI or automatic transcription for quizzes, exit tickets, transcription tasks or exams. AI may be used to check English in reflections if you say so.'],['Devices','Bring a phone or laptop with earphones. Sign in with your Gmail and password.'],['Appeals','Use the appeal button within three days.']];
+const RUB=['Transcription accuracy','Analysis','Use of the textbook','Recording or presentation'];
+const RUBC=['Accuracy','Listening and production','Use of the textbook','Role and teamwork'];
+const KEYS=['iː','ɪ','e','æ','ɑː','ɒ','ɔː','ʊ','uː','ʌ','ɜː','ə','eɪ','aɪ','ɔɪ','əʊ','aʊ','ɪə','eə','ʊə','θ','ð','ʃ','ʒ','ʧ','ʤ','ŋ','j','ʔ','ˈ','ˌ','ː','/'];
+const IPA_C=[['p','pea'],['b','bee'],['t','tea'],['d','do'],['k','key'],['ɡ','go'],['ʧ','chew'],['ʤ','jaw'],['f','fee'],['v','vie'],['θ','thigh'],['ð','thy'],['s','sea'],['z','zoo'],['ʃ','shoe'],['ʒ','vision'],['h','he'],['m','me'],['n','no'],['ŋ','sing'],['l','lie'],['r','ray'],['j','yes'],['w','we']];
+const IPA_V=[['iː','fleece'],['ɪ','kit'],['e','dress'],['æ','trap'],['ʌ','strut'],['ɑː','palm'],['ɒ','lot'],['ɔː','thought'],['ʊ','foot'],['uː','goose'],['ɜː','nurse'],['ə','comma'],['eɪ','face'],['aɪ','price'],['ɔɪ','choice'],['əʊ','goat'],['aʊ','mouth'],['ɪə','near'],['eə','square'],['ʊə','cure'],['ˈ','stress'],['ˌ','2nd stress'],['ː','long'],['ʔ','glottal']];
+const keyRow=t=>`<div class="keys ipa">${KEYS.map(k=>`<button data-a="key" data-t="${t}" data-k="${k}">${k}</button>`).join('')}</div>`;
+
+/* ---------- login ---------- */
+let loginRole='student';
+function pane(p){['pReg','pSent','pSign','pLink'].forEach(x=>$(x).hidden=x!==p);$('adminLink').hidden=p!=='pSign'||loginRole==='lecturer';if(p==='pReg')loadNames()}
+function setRole(r){loginRole=r;const L=r==='lecturer';pane('pSign');$('fS').hidden=L;$('fL').hidden=!L;$('backS').hidden=!L;$('toRegP').hidden=L;$('adminLink').hidden=L;$('resend2').hidden=true;$('lTitle').textContent=L?'Admin portal':'Sign in';$('lSub').textContent=L?'Lecturer access · email and PIN':'Use the Gmail and password you registered.';$('loginBtn').textContent=L?'Enter admin portal':'Sign in';$('lerr').textContent=''}
+const nameOptions=n=>'<option value="">Choose your name</option>'+n.map(x=>`<option>${esc(x)}</option>`).join('');
+async function loadPub(){try{const p=await call('public');PUB=p;store.set('epp_pub',JSON.stringify(p));return p}catch(e){return null}}
+async function loadNames(){
+  if(PUB&&PUB.names)$('rn').innerHTML=nameOptions(PUB.names);
+  const p=await loadPub();if(p)$('rn').innerHTML=nameOptions(p.names);else if(!PUB)$('rn').innerHTML='<option value="">Could not load names. Refresh the page.</option>';
+}
+$('adminLink').onclick=e=>{e.preventDefault();setRole('lecturer');$('lle').focus()};
+$('backS').onclick=()=>setRole('student');
+$('toSign').onclick=e=>{e.preventDefault();setRole('student')};
+$('toReg').onclick=e=>{e.preventDefault();pane('pReg')};
+$('sentSign').onclick=()=>setRole('student');
+$('forgot').onclick=async e=>{e.preventDefault();const em=$('le').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('lerr').textContent='Type your Gmail above first, then click "Forgot your password?".';$('le').focus();return}
+  try{await fb().sendPasswordResetEmail(em);const n=$('notice');n.hidden=false;n.textContent='If an account uses '+em+', a link to set a new password is on its way. Check Spam too.'}catch(err){$('lerr').textContent=fbMsg(err)}};
+async function resend(msgEl){try{const u=fb().currentUser;if(!u)throw new Error('Sign in first, then send the link again.');await sendVerify(u);msgEl.textContent='Sent. Check your Gmail, including Spam.'}catch(err){msgEl.textContent=fbMsg(err)}}
+$('resend').onclick=()=>resend($('sentMsg'));
+$('resend2').onclick=()=>resend($('lerr'));
+$('regBtn').onclick=e=>busy(e.currentTarget,async()=>{
+  const n=$('rn').value,em=$('re').value.trim().toLowerCase(),p1=$('rp').value,p2=$('rp2').value;$('rerr').textContent='';
+  if(!n){$('rerr').textContent='Choose your name.';return}
+  if(!/^\S+@gmail\.com$/i.test(em)){$('rerr').textContent='Use your Gmail address (ending in @gmail.com).';return}
+  if(p1.length<8){$('rerr').textContent='Use a password of at least 8 characters.';return}
+  if(p1!==p2){$('rerr').textContent='The two passwords do not match.';return}
+  let cred;
+  try{cred=await fb().createUserWithEmailAndPassword(em,p1)}catch(err){$('rerr').textContent=fbMsg(err);return}
+  try{await call('link',{idToken:await cred.user.getIdToken(),name:n})}catch(err){$('rerr').textContent=err.message;try{await cred.user.delete()}catch(x){}return}
+  try{await sendVerify(cred.user)}catch(err){}
+  $('rp').value='';$('rp2').value='';store.set('epp_registered','1');$('sentTo').textContent=em;$('le').value=em;$('sentMsg').textContent='';pane('pSent');
+});
+async function studentSession(user){
+  const r=await call('session',{idToken:await user.getIdToken(true)}).catch(err=>{if(err.message==='VERIFY')return {verify:true};throw err});
+  if(r.verify){$('lerr').textContent='Verify your Gmail first: open the link we emailed you.';$('resend2').hidden=false;return}
+  if(r.needsLink){$('kn').innerHTML=nameOptions(r.names);pane('pLink');return}
+  TOKEN=r.token;store.set('epp_token',TOKEN);store.set('epp_registered','1');$('lp').value='';await start();
+}
+$('linkBtn').onclick=e=>busy(e.currentTarget,async()=>{
+  const n=$('kn').value;if(!n){$('kerr').textContent='Choose your name.';return}
+  try{const u=fb().currentUser;await call('link',{idToken:await u.getIdToken(),name:n});await studentSession(u)}catch(err){$('kerr').textContent=err.message}
+});
+$('loginBtn').onclick=e=>busy(e.currentTarget,async()=>{
+  $('lerr').textContent='';
+  try{
+    if(loginRole==='lecturer'){const r=await call('lecturerLogin',{email:$('lle').value,pin:$('lpin').value});TOKEN=r.token;store.set('epp_token',TOKEN);$('lpin').value='';await start();return}
+    const em=$('le').value.trim().toLowerCase(),pw=$('lp').value;if(!em||!pw){$('lerr').textContent='Enter your Gmail and password.';return}
+    let cred;try{cred=await fb().signInWithEmailAndPassword(em,pw)}catch(err){$('lerr').textContent=fbMsg(err);return}
+    await studentSession(cred.user);
+  }catch(err){$('lerr').textContent=err.message}
+});
+['le','lp','lle','lpin'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()}));
+['rn','re','rp','rp2'].forEach(i=>$(i).addEventListener('input',()=>$('rerr').textContent=''));
+['le','lp','lle','lpin'].forEach(i=>$(i).addEventListener('input',()=>$('lerr').textContent=''));
+function signOut(){TOKEN=null;$('notice').hidden=true;store.del('epp_token');store.del('epp_boot');ME=null;B=null;clearInterval(timer);clearInterval(poll);try{if(FB||window.firebase)fb().signOut()}catch(e){}setRole('student');$('appView').hidden=true;$('loginView').hidden=false}
+$('logout').onclick=signOut;
+
+let poll=null,lastOpen='';
+function startPoll(){clearInterval(poll);if(ME.role!=='student')return;lastOpen=JSON.stringify([B.settings.week,B.settings.open]);
+  poll=setInterval(async()=>{if(document.hidden)return;try{const st=await call('status');const k=JSON.stringify([st.week,st.open]);if(k!==lastOpen){lastOpen=k;await refresh();drawNav();const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);if(!typing&&(view==='dashboard'||view==='learning'))render();toast('Your class page was updated')}}catch(e){}},30000)}
+async function start(){
+  $('loginView').hidden=true;$('appView').hidden=false;$('view').innerHTML='<div class="loading">Loading your class…</div>';
+  const cached=(()=>{try{const c=JSON.parse(store.get('epp_boot')||'null');return c&&c.token===TOKEN?c.b:null}catch(e){return null}})();
+  if(cached){B=cached;ME=B.user;paintUser();PREVIEW=false;go(ME.role==='lecturer'?'lecturer':'dashboard')}
+  try{B=await call('boot');ME=B.user;store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){if(!cached)showLogin();return}
+  if(cached){drawNav();if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render();startPoll();return}
+  $('loginView').hidden=true;$('appView').hidden=false;
+  paintUser();PREVIEW=false;go(ME.role==='lecturer'?'lecturer':'dashboard');startPoll();
+}
+function paintUser(){$('avatar').textContent=ME.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();$('uname').textContent=ME.name}
+async function refresh(){B=await call('boot');ME=B.user;try{store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){}}
+let PREVIEW=false,prevFrom=null;
+
+/* ---------- nav ---------- */
+const NAV=[['dashboard','Dashboard','layout-dashboard'],['courses','Courses','books'],['learning','Learning Room','player-play'],['assignments','Assignments','clipboard-check'],['discussion','Discussion','messages'],['grades','Grades','chart-bar'],['calendar','Calendar','calendar']];
+function drawNav(){
+  const st=B.settings,lec=ME.role==='lecturer'&&!PREVIEW;
+  const open=lec?0:['pre','quiz','ticket','post'].filter(k=>st.open[k]&&!mine(k,st.week)).length;
+  let items=NAV.filter(n=>!(lec&&(n[0]==='assignments'||n[0]==='grades'||n[0]==='dashboard')));
+  let h=items.map(([k,l,ic])=>`<button data-go="${k}" class="${view===k||(view==='quiz'&&k==='learning')?'active':''}">${I(ic)}${l}${k==='assignments'&&open?`<span class="count">${open}</span>`:''}</button>`).join('');
+  if(lec)h+=`<div class="navlabel">MANAGEMENT</div><button data-go="lecturer" class="${view.startsWith('lec')?'active':''}">${I('school')}Lecturer Panel</button><button data-a="preview">${I('eye')}Student view</button>`;
+  if(PREVIEW)h+=`<div class="navlabel">PREVIEW</div><button data-a="exitPreview">${I('arrow-back-up')}Back to Lecturer Panel</button>`;
+  $('nav').innerHTML=h;
+  $('sideNote').innerHTML=PREVIEW?'<b>Student view</b><br><span class="muted">Every task is open. Nothing you do here is saved.</span>':`<b>${esc(st.course)}</b><br><span class="muted">${esc(st.time)} · Room ${esc(st.room)}</span>`;
+  $('topWeek').textContent=`Week ${st.week} · ${(B.weeks[st.week-1]||{}).title||''}`;
+}
+function go(v,a){view=v;arg=a;clearInterval(timer);drawNav();render();window.scrollTo(0,0)}
+const asStudent=()=>ME.role!=='lecturer'||PREVIEW;
+async function render(){
+  const el=$('view');
+  try{const h=await P[view](arg);if(typeof h==='string')el.innerHTML=h;if(P[view].after)P[view].after(arg)}
+  catch(e){el.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`}
+}
+const mine=(kind,week)=>B.responses.find(r=>r.kind===kind&&Number(r.week)===Number(week));
+const P={};
+
+/* ---------- dashboard ---------- */
+function taskStatus(k){
+  const st=B.settings,w=st.week,r=mine(k,w);
+  if(r)return r.score!==''&&r.score!=null?`<span class="tag green">Done · ${esc(r.score)}/${esc(r.max)}</span>`:`<span class="tag green">Sent</span>`;
+  if(st.open[k])return `<span class="tag orange">Open now</span>`;
+  return `<span class="tag grey">${{pre:'Closed',quiz:'Opens in class',ticket:'Opens at end of class',post:'Opens after class'}[k]}</span>`;
+}
+P.dashboard=()=>{
+  const st=B.settings,w=B.weeks[st.week-1]||{},first=ME.name.split(' ')[0];
+  const done=['pre','quiz','ticket','post'].filter(k=>mine(k,st.week)).length;
+  const next=B.weeks.find(x=>x.date>=today());
+  return `<div class="welcome"><div class="deco ipa"><span>/θ/</span><span>/æ/</span><span>/ʃ/</span><span>/iː/</span><span>/ə/</span><span>/ŋ/</span></div>
+<div class="small muted">STUDENT DASHBOARD</div><h1>Welcome back, ${esc(first)}!</h1><p>Week ${st.week}: ${esc(w.title)} · ${esc(w.units)}</p><button class="btn" data-go="learning" data-arg="${st.week}">${I('player-play')}Go to Learning Room</button></div>
+<div class="stats">
+<div class="stat"><div class="bubble">${I('calendar-week')}</div><div><strong>${st.week}/16</strong><span class="muted small">Current week</span></div></div>
+<div class="stat"><div class="bubble">${I('checks')}</div><div><strong>${done}/4</strong><span class="muted small">Tasks done this week</span></div></div>
+<div class="stat"><div class="bubble">${I('star')}</div><div><strong>${B.grades&&B.grades.total!=null?B.grades.total:'–'}</strong><span class="muted small">Grade so far</span></div></div>
+<div class="stat"><div class="bubble">${I('flame')}</div><div><strong>${B.responses.filter(r=>r.kind==='quiz').length}</strong><span class="muted small">Review quizzes taken</span></div></div></div>
+<div class="grid g2">
+<div class="card"><h2>${I('list-check')}This week</h2>
+${[['headphones','Pre-lesson check',w.pre,'pre'],['device-gamepad-2','Review quiz',w.review,'quiz'],['ticket','Exit ticket',w.ticket,'ticket'],['microphone','Post-lesson task',w.post,'post']].map(x=>`<div class="row"><div class="bubble" style="width:36px;height:36px;font-size:18px">${I(x[0])}</div><div class="grow">${x[1]}<small>${esc(x[2]||'—')}</small></div>${taskStatus(x[3])}</div>`).join('')}</div>
+<div class="card"><h2>${I('calendar-event')}Upcoming schedule</h2>
+${next?`<div class="row"><div class="grow"><b>Week ${next.week}: ${esc(next.title)}</b><small>${fmtDate(next.date)} · ${esc(st.time)} · Room ${esc(st.room)}</small></div><span class="tag">${next.type==='exam'?'Exam':'In class'}</span></div>`:''}
+${B.weeks.filter(x=>x.type==='exam'&&x.date>=today()).map(x=>`<div class="row"><div class="grow"><b>${esc(x.title)}</b><small>${fmtDate(x.date)}</small></div><span class="tag red">Exam</span></div>`).join('')}
+${B.events.filter(e=>e.date>=today()).slice(0,3).map(e=>`<div class="row"><div class="grow"><b>${esc(e.title)}</b><small>${fmtDate(e.date)}</small></div><span class="tag green">Event</span></div>`).join('')}</div>
+<div class="card"><h2>${I('speakerphone')}Announcements</h2>${B.announcements.map(a=>`<div class="row"><div class="grow"><b>${esc(a.title)}</b><small>${esc(a.ts)}</small><div class="small" style="white-space:pre-wrap">${esc(a.body)}</div></div></div>`).join('')||'<p class="muted">No announcements yet.</p>'}</div>
+<div class="card"><h2>${I('activity')}Recent activity</h2>${B.responses.slice(-5).reverse().map(r=>`<div class="row"><div class="grow">${actLabel(r)}<small>${esc(r.ts)}</small></div>${r.score!==''&&r.score!=null?`<span class="tag green">${esc(r.score)}/${esc(r.max)}</span>`:''}</div>`).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
+};
+
+const actLabel=r=>({pre:'Pre-lesson check',quiz:'Review quiz',ticket:'Exit ticket',post:'Post-lesson task',inclass:'In-class activity',uts:'UTS',uas:'UAS'}[r.kind]||('Mock test · '+String(r.kind).replace('mock-','')))+(r.week?` · Week ${esc(r.week)}`:'');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+
+/* ---------- courses ---------- */
+P.courses=()=>{
+  const st=B.settings,pct=Math.round((st.week-1)/16*100);
+  return `<div class="pagehead"><div><h1>My Courses</h1><p>Your enrolled course and its syllabus (v1.3).</p></div></div>
+<div class="grid g2"><div class="card" style="padding:0;overflow:hidden"><div style="height:120px;background:linear-gradient(135deg,#174b85,#76a9dc);color:#fff;padding:18px;font-size:30px" class="ipa">/θ/ /æ/ /ʃ/ /iː/</div>
+<div style="padding:18px"><span class="tag green">In progress</span><h2 style="margin-top:10px">${esc(st.course)}</h2><p class="muted small">${esc(st.code)} · ${esc(st.credits)} credits · ${esc(st.semester)} · ${esc(st.lecturer)}</p>
+<div style="display:flex;align-items:center;gap:10px"><div class="progress"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>
+<p class="small muted">Textbook: Collins, Mees &amp; Carley (2019), Practical English Phonetics and Phonology, 4th ed. <a href="${esc(st.recordings)}" target="_blank" rel="noopener">Companion recordings ${I('external-link')}</a></p>
+<button class="btn" data-go="learning" data-arg="${st.week}">Open course</button></div></div>
+<div class="card"><h2>${I('target-arrow')}Course learning outcomes</h2><ol style="margin:0;padding-left:20px">${CPMK.map(c=>`<li style="margin-bottom:6px">${c}</li>`).join('')}</ol></div></div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h2>${I('percentage')}Assessment</h2>${WEIGHTS.map(w=>`<div class="row"><span style="min-width:190px">${w[0]}</span><div class="progress"><i style="width:${w[1]*4}%"></i></div><b>${w[1]}%</b></div>`).join('')}</div>
+<div class="card"><h2>${I('clock-hour-4')}Each class (150 min)</h2>${PATTERN.map(p=>`<div class="row"><span class="grow">${p[0]}</span><span class="muted">${p[1]} min</span></div>`).join('')}</div></div>
+<div class="card" style="margin-top:14px"><h2>${I('gavel')}Policies</h2>${POLICY.map(p=>`<div class="row"><div class="grow"><b>${p[0]}</b><small>${p[1]}</small></div></div>`).join('')}</div>`;
+};
+
+/* ---------- learning room ---------- */
+P.learning=a=>{
+  const st=B.settings,lec=ME.role==='lecturer';const n=Number(a||st.week);const w=B.weeks[n-1];
+  const list=B.weeks.map(x=>{const locked=!lec&&Number(x.week)>st.week;return `<button class="wkbtn ${Number(x.week)===n?'on':''}" data-go="learning" data-arg="${x.week}" ${locked?'disabled':''}><b>${x.week}</b><span>${esc(x.title)}${locked?' · locked':''}</span></button>`}).join('');
+  let body;
+  if(w.type==='exam')body=`<div class="card"><h2>${I('certificate')}${esc(w.title)}</h2><p>${esc(w.units)} · ${fmtDate(w.date)}</p><p class="muted">No weekly tasks this week. To prepare, try the mock tests.</p><button class="btn secondary" data-go="mock">${I('checklist')}Mock tests</button></div>`;
+  else{
+    const cur=n===st.week,past=n<st.week;
+    const st2=k=>{if(PREVIEW)return '';const r=mine(k,n);if(r)return r.score!==''&&r.score!=null?`<span class="tag green">${esc(r.score)}/${esc(r.max)}</span>`:'<span class="tag green">Sent</span>';if(past)return '<span class="tag grey">Closed</span>';return cur&&st.open[k]?'':'<span class="tag grey">Not open</span>'};
+    const can=k=>PREVIEW?k!=='post':(cur&&st.open[k]&&!mine(k,n)&&!lec);
+    const set=k=>`${k}-${n}`;
+    const tk=can('ticket')?`${keyRow('tk')}<input id="tk" class="ipa" placeholder="Type or tap symbols" autocomplete="off"><div id="tkerr" class="err"></div><button class="btn" data-a="ticket" style="margin-top:8px">Send</button>`:'';
+    body=`<div class="card"><div class="pagehead" style="margin:0 0 6px"><div><p style="margin:0">Week ${n} · ${fmtDate(w.date)}</p><h1 style="font-size:24px">${esc(w.title)}</h1><p>${esc(w.units)} · <a href="${esc(st.recordings)}" target="_blank" rel="noopener">Recordings ${I('external-link')}</a></p></div>${cur?'<span class="tag">This week</span>':''}</div>
+<b class="small">By the end of class you can</b><ul style="margin:6px 0 0;padding-left:20px">${lines(w.outcomes).map(o=>`<li>${esc(o)}</li>`).join('')}</ul>
+<details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--blue)">Topics and materials</summary><ul>${lines(w.topics).concat(lines(w.materials)).map(o=>`<li class="small">${esc(o)}</li>`).join('')}</ul></details></div>
+<div class="card">
+<div class="task"><div class="bubble">${I('headphones')}</div><div class="grow"><h3>1 · Pre-lesson check</h3><p>${esc(w.pre)}</p></div>${st2('pre')}${can('pre')&&B.sets[set('pre')]?`<button class="btn sm" data-go="quiz" data-arg="${set('pre')}">Start</button>`:''}</div>
+<div class="task"><div class="bubble">${I('device-gamepad-2')}</div><div class="grow"><h3>2 · Review quiz</h3><p>${esc(w.review)}</p></div>${st2('quiz')}${can('quiz')&&B.sets[set('quiz')]?`<button class="btn sm" data-go="quiz" data-arg="${set('quiz')}">Start quiz</button>`:''}</div>
+<div class="task"><div class="bubble">${I('users-group')}</div><div class="grow"><h3>3 · In-class activity</h3><p>${esc(w.activity)}</p>${cur&&B.group?`<p><b>Group ${esc(B.group.group)}</b> · your role: ${esc(B.group.role)}</p>`:''}</div>${st2('inclass')}</div>
+<div class="task"><div class="bubble">${I('ticket')}</div><div class="grow"><h3>4 · Exit ticket</h3><p>${esc(w.ticket)}</p>${tk}</div>${st2('ticket')}</div>
+<div class="task"><div class="bubble">${I('microphone')}</div><div class="grow"><h3>5 · Post-lesson task</h3><p>${esc(w.post)}</p>${PREVIEW?'<p class="small">Students upload this on the Assignments page.</p>':''}</div>${PREVIEW?'':st2('post')}${can('post')?`<button class="btn sm" data-go="assignments" data-arg="${n}">Submit</button>`:''}</div>
+${B.sets[set('practice')]&&(n<=st.week||lec)?`<div class="task"><div class="bubble">${I('barbell')}</div><div class="grow"><h3>Extra practice</h3><p>${B.sets[set('practice')]} questions · not graded · try as often as you like</p></div><button class="btn secondary sm" data-go="quiz" data-arg="${set('practice')}">Practise</button></div>`:''}</div>`;
+  }
+  return `<div class="pagehead"><div><h1>Learning Room</h1><p>Weekly lessons, recordings, tasks and practice.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-go="mock">${I('checklist')}Mock tests</button><button class="btn secondary" data-go="ipa">${I('keyboard')}IPA keyboard</button></div></div>
+<div class="lr"><div class="weeklist">${list}</div><div>${body}</div></div>`;
+};
+
+/* ---------- quizzes ---------- */
+let QZ=null;
+const TYPE_LABEL={mcq:'Multiple choice',tf:'True / false',short:'Short answer',ipa:'IPA transcription',match:'Matching'};
+const ansText=(q,it)=>q.type==='mcq'?q.options[it.answer]:q.type==='tf'?['True','False'][it.answer]:it.answer;
+const setTitle=set=>{const [k,w]=set.split('-');return {pre:`Pre-lesson check · Week ${w}`,quiz:`Review quiz · Week ${w}`,practice:`Extra practice · Week ${w}`,mock:`Mock test · ${w}`}[k]||set};
+P.quiz=async set=>{
+  const qs=await call('quiz',{set});
+  if(!qs.length)return `<div class="card"><p>No questions in this set yet.</p><button class="btn ghost" data-go="learning">${I('arrow-left')}Back</button></div>`;
+  const kind=set.split('-')[0];
+  QZ={set,kind,qs:qs.map(q=>Object.assign(q,{ord:shuffle([0,1,2,3])})),i:0,ans:{},xp:0};
+  if(kind==='quiz'){setTimeout(ask,0);return `<div class="qz"><div class="in" id="qin"></div></div>`}
+  return formQuiz();
+};
+function field(q,i,game){
+  const id=`a_${i}`;
+  if(q.type==='mcq')return q.ord.map(j=>`<label data-q="${esc(q.id)}" data-j="${j}"><input type="radio" name="${id}" value="${j}">${esc(q.options[j])}</label>`).join('');
+  if(q.type==='tf')return [0,1].map(j=>`<label data-q="${esc(q.id)}" data-j="${j}"><input type="radio" name="${id}" value="${j}">${j?'False':'True'}</label>`).join('');
+  if(q.type==='short')return `<input id="${id}" autocomplete="off" placeholder="Type your answer">`;
+  if(q.type==='ipa')return `${keyRow(id)}<input id="${id}" class="ipa" autocomplete="off" placeholder="/ … /" style="font-size:20px">`;
+  if(q.type==='match')return `<div style="display:grid;gap:8px">${q.left.map((l,k)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center"><span class="ipa" style="${game?'color:#fff':''}">${esc(l)}</span><select id="${id}_${k}" class="ipa"><option value="">Choose…</option>${q.right.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('')}</div>`;
+  return '';
+}
+function collect(q,i){
+  const id=`a_${i}`;
+  if(q.type==='mcq'||q.type==='tf'){const c=document.querySelector(`input[name="${id}"]:checked`);return c?+c.value:undefined}
+  if(q.type==='short'||q.type==='ipa'){const v=($(id)||{}).value;return v&&v.trim()?v.trim():undefined}
+  if(q.type==='match'){const m={};let all=true;q.left.forEach((l,k)=>{const v=$(`${id}_${k}`).value;if(!v)all=false;m[k]=v});return all?m:undefined}
+}
+function formQuiz(){
+  const back=QZ.kind==='mock'?'mock':'learning',bw=QZ.kind==='mock'?'':QZ.set.split('-')[1];
+  return `<div class="pagehead"><div><h1>${esc(setTitle(QZ.set))}</h1><p>${QZ.kind==='practice'?'Not graded. Answer every item, then check.':'Answer every item, then submit.'}${PREVIEW?' Student view: nothing is saved.':''}</p></div><button class="btn ghost" data-go="${back}" ${bw?`data-arg="${bw}"`:''}>${I('arrow-left')}Back</button></div>
+<div class="card mcq" id="mcq">${QZ.qs.map((q,i)=>`<div class="q ipa">${i+1}. ${esc(q.prompt)}${q.sub?` <span class="muted small" style="font-weight:400">(${esc(q.sub)})</span>`:''}</div>${field(q,i)}<div class="small" id="fb_${i}"></div>`).join('')}
+<div id="qerr" class="err"></div><button class="btn" data-a="formsubmit" style="margin-top:12px">${QZ.kind==='practice'?'Check answers':'Submit answers'}</button></div>`;
+}
+function ask(){
+  const q=QZ.qs[QZ.i];const el=$('qin');if(!el)return;
+  let opts;
+  if(q.type==='mcq')opts=`<div class="opts ipa">${q.ord.map((j,p)=>`<button class="o${p}" data-a="qpick" data-j="${j}"><span class="sh">${['▲','◆','●','■'][p]}</span>${esc(q.options[j])}</button>`).join('')}</div>`;
+  else if(q.type==='tf')opts=`<div class="opts">${[0,1].map(j=>`<button class="o${j?0:3}" data-a="qpick" data-j="${j}"><span class="sh">${j?'✕':'✓'}</span>${j?'False':'True'}</button>`).join('')}</div>`;
+  else opts=`<div class="qbox" style="text-align:left;font-size:16px">${field(q,QZ.i)}<div class="err" id="gerr"></div><button class="btn" data-a="qlock" style="margin-top:10px">Lock in answer</button></div>`;
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><span>Review quiz · Q${QZ.i+1} of ${QZ.qs.length}${PREVIEW?' · student view':''}</span><span>${QZ.xp} XP</span></div><div class="xpbar"><span style="width:${QZ.i/QZ.qs.length*100}%"></span></div>
+<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div class="timer" id="tm">${q.type==='mcq'||q.type==='tf'?20:45}</div><div>Faster answers earn more XP</div></div>
+<div class="qbox ipa">${esc(q.prompt)}${q.sub?`<small>${esc(q.sub)}</small>`:''}</div>${opts}<div id="fb" style="margin-top:14px"></div>`;
+  let left=q.type==='mcq'||q.type==='tf'?20:45;QZ.left=left;
+  clearInterval(timer);timer=setInterval(()=>{left--;const t=$('tm');if(!t){clearInterval(timer);return}t.textContent=left;QZ.left=left;if(left<=0)pick(null)},1000);
+}
+function pick(v){
+  clearInterval(timer);const q=QZ.qs[QZ.i];if(v!==null&&v!==undefined){QZ.ans[q.id]=v;QZ.xp+=50+QZ.left*5}
+  document.querySelectorAll('#qin .opts button,#qin [data-a=qlock]').forEach(b=>{b.disabled=true;if(b.dataset.j!==undefined&&+b.dataset.j!==v)b.classList.add('dim')});
+  document.querySelectorAll('#qin input,#qin select').forEach(x=>x.disabled=true);
+  $('fb').innerHTML=`<div>${v===null||v===undefined?'Time is up.':'Answer locked in.'}</div><button class="wbtn" data-a="qnext" style="margin-top:8px">${QZ.i<QZ.qs.length-1?'Next question':'Submit and see results'}</button>`;
+}
+async function finishQuiz(btn){
+  const r=await busy(btn,()=>call('submitQuiz',{set:QZ.set,answers:QZ.ans,xp:QZ.xp}));
+  if(!r.preview){await refresh();drawNav()}
+  const rev=QZ.qs.map((q,i)=>{const it=r.items.find(x=>x.id===q.id);const ok=it.score>=1;return `<div class="review ipa"><b>${i+1}. ${esc(q.prompt)}</b><br>${ok?'Correct':(it.score>0?`Partly correct (${Math.round(it.score*100)}%) · `:'')+(ok?'':'Answer: '+esc(ansText(q,it)))}${it.explain?' · '+esc(it.explain):''}</div>`}).join('');
+  $('qin').innerHTML=`<div style="text-align:center;padding-top:20px"><h2 style="font-size:42px;margin:0">${r.correct} / ${r.total}</h2><p>${QZ.xp} XP${r.preview?' · student view, not saved':''}</p></div>${rev}<p style="text-align:center"><button class="wbtn" data-go="learning" data-arg="${QZ.set.split('-')[1]}">Back to Learning Room</button></p>`;
+}
+P.mock=()=>`<div class="pagehead"><div><h1>Mock tests</h1><p>Practice for the UTS and UAS. Try each level as often as you like; your best score counts.</p></div><button class="btn ghost" data-go="learning">${I('arrow-left')}Back</button></div>
+<div class="grid g3">${['easy','medium','hard'].map(l=>{const rs=B.responses.filter(r=>r.kind==='mock-'+l);const best=rs.length?Math.max(...rs.map(r=>Number(r.score))):null;return `<div class="card"><h2>${I(l==='easy'?'circle-number-1':l==='medium'?'circle-number-2':'circle-number-3')}${l[0].toUpperCase()+l.slice(1)}</h2><p class="muted small">${B.sets['mock-'+l]||0} items</p>${best!=null?`<span class="tag green">Best ${best}/${B.sets['mock-'+l]}</span> `:''}<button class="btn sm" data-go="quiz" data-arg="mock-${l}" ${B.sets['mock-'+l]?'':'disabled'}>${best!=null?'Try again':'Start'}</button></div>`}).join('')}</div>`;
+P.ipa=()=>`<div class="pagehead"><div><h1>IPA keyboard</h1><p>GB symbols as in Collins, Mees &amp; Carley. Tap to type, then copy.</p></div><button class="btn ghost" data-go="learning">${I('arrow-left')}Back</button></div>
+<div class="card"><input id="ipaout" class="ipa" style="font-size:22px" placeholder="/ … /"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn secondary" data-a="ipacopy">${I('copy')}Copy</button><button class="btn ghost" data-a="ipaclear">${I('backspace')}Clear</button></div></div>
+<div class="card"><h2>Consonants</h2><div class="ipagrid ipa">${IPA_C.map(x=>`<button data-a="key" data-t="ipaout" data-k="${x[0]}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div></div>
+<div class="card"><h2>Vowels and marks</h2><div class="ipagrid ipa">${IPA_V.map(x=>`<button data-a="key" data-t="ipaout" data-k="${x[0]}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div></div>`;
+
+/* ---------- assignments ---------- */
+P.assignments=a=>{
+  const st=B.settings;
+  const rows=B.weeks.filter(w=>w.type!=='exam'&&w.post).map(w=>{
+    const n=Number(w.week),r=mine('post',n),nx=B.weeks[n]||{};
+    let status,act='';
+    if(PREVIEW){status='<span class="tag grey">Student view</span>'}
+    else if(r&&r.score!==''&&r.score!=null){status='<span class="tag green">Graded</span>';act=`<button class="btn ghost sm" data-a="fb" data-id="${esc(r.id)}">Feedback</button>`}
+    else if(r){status='<span class="tag">Submitted</span>'}
+    else if(n===st.week&&st.open.post){status='<span class="tag orange">Open</span>';act=`<button class="btn sm" data-a="openSubmit" data-w="${n}">Submit work</button>`}
+    else if(n<st.week)status='<span class="tag red">Missed</span>';else status='<span class="tag grey">Not open</span>';
+    return `<tr><td><b>Week ${n}</b> · ${esc(w.title)}<div class="small muted">${esc(w.post)}</div></td><td>${nx.date?fmtDate(nx.date):'—'}</td><td>${status}</td><td class="n">${r&&r.score!==''&&r.score!=null?esc(r.score)+'/16':'—'}</td><td>${act}</td></tr>`;
+  }).join('');
+  const ex=k=>{const r=mine(k,k==='uts'?8:16)||B.responses.find(x=>x.kind===k);return r?`${esc(r.score)}/100`:'—'};
+  return `<div class="pagehead"><div><h1>Assignments</h1><p>Post-lesson tasks: due before the next class. Up to 24 hours late loses 20%.</p></div></div>
+<div id="submitBox"></div>
+<div class="tablewrap"><table><thead><tr><th>Task</th><th>Due</th><th>Status</th><th class="n">Score</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Exam</th><th>Date</th><th class="n">Score</th></tr></thead><tbody>
+<tr><td><b>Midterm (UTS)</b> · core pages of A1–A8</td><td>${fmtDate((B.weeks[7]||{}).date)}</td><td class="n">${ex('uts')}</td></tr>
+<tr><td><b>Final (UAS)</b> · web exam + recorded reading</td><td>${fmtDate((B.weeks[15]||{}).date)}</td><td class="n">${ex('uas')}</td></tr></tbody></table></div>
+<div class="notice">Upload a phone recording (MP3, M4A, WAV) and your transcript (PDF, DOCX or a photo). Up to 3 files, 10 MB each.</div>`;
+};
+P.assignments.after=a=>{if(a)openSubmit(Number(a))};
+function openSubmit(n){
+  const w=B.weeks[n-1],box=$('submitBox');if(!box)return;
+  box.innerHTML=`<div class="card"><h2>${I('upload')}Submit · Week ${n}</h2><p class="small">${esc(w.post)}</p><label for="pf">Files</label><input id="pf" type="file" multiple accept="audio/*,image/*,.pdf,.doc,.docx"><label for="pn">Note to lecturer (optional)</label><input id="pn"><div id="perr" class="err"></div><button class="btn" data-a="submitPost" data-w="${n}" style="margin-top:10px">Upload and submit</button></div>`;
+  box.scrollIntoView({behavior:'smooth'});
+}
+const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({name:f.name,mime:f.type,data:String(r.result).split(',')[1]});r.onerror=rej;r.readAsDataURL(f)});
+
+/* ---------- discussion ---------- */
+const SPACES=['General questions','Weekly study group','Assignment support','Lecturer announcements'];
+let space='All';
+P.discussion=async()=>{
+  const posts=await call('posts');const lec=ME.role==='lecturer';
+  const list=posts.filter(p=>space==='All'||p.space===space);
+  return `<div class="pagehead"><div><h1>Discussion</h1><p>Ask questions, share examples and help each other.</p></div><button class="btn" data-a="newpost">${I('plus')}New discussion</button></div>
+<div id="newBox"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px" class="disc">
+<div>${list.map(p=>`<article class="post"><div class="meta">${esc(p.space).toUpperCase()} · ${esc(p.name)}${p.role==='lecturer'?' (lecturer)':''} · ${esc(p.ts)} ${String(p.pinned).toUpperCase()==='TRUE'?'· <span class="tag orange">Pinned</span>':''}</div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
+${p.replies.map(r=>`<div class="reply"><div class="meta">${esc(r.name)}${r.role==='lecturer'?' (lecturer)':''} · ${esc(r.ts)}</div><p>${esc(r.body)}</p></div>`).join('')}
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="r_${esc(p.id)}" placeholder="Write a reply" style="flex:1;min-width:200px"><button class="btn secondary sm" data-a="reply" data-id="${esc(p.id)}">Reply</button>${lec?`<button class="btn ghost sm" data-a="mod" data-op="pin" data-id="${esc(p.id)}">${I('pin')}Pin</button><button class="btn ghost sm" data-a="mod" data-op="hide" data-id="${esc(p.id)}">${I('eye-off')}Hide</button>`:''}</div></article>`).join('')||'<div class="card"><p class="muted">No discussions here yet. Start one.</p></div>'}</div>
+<aside class="card" style="align-self:start"><h2>Spaces</h2>${['All'].concat(SPACES).map(s=>`<button class="btn ${space===s?'on':'ghost'} sm" style="width:100%;justify-content:flex-start;margin-bottom:6px" data-a="space" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</aside></div>
+<style>@media(max-width:820px){.disc{grid-template-columns:1fr!important}}</style>`;
+};
+
+/* ---------- grades ---------- */
+P.grades=async()=>{
+  const [g,aps]=await Promise.all([call('grades'),call('myAppeals')]);
+  return `<div class="pagehead"><div><h1>Grades &amp; Learning Analytics</h1><p>Weighted as in the syllabus. Your lowest review quiz is dropped.</p></div></div>
+<div class="stats"><div class="stat"><div class="bubble">${I('star')}</div><div><strong>${g.total==null?'–':g.total}</strong><span class="muted small">Grade so far</span></div></div>
+<div class="stat"><div class="bubble">${I('device-gamepad-2')}</div><div><strong>${g.quizzes.length}</strong><span class="muted small">Review quizzes</span></div></div>
+<div class="stat"><div class="bubble">${I('checklist')}</div><div><strong>${g.mocks.length}/3</strong><span class="muted small">Mock levels tried</span></div></div></div>
+<div class="grid g2"><div class="card"><h2>${I('chart-bar')}Assessment breakdown</h2>${g.components.map(c=>`<div class="row"><span style="min-width:140px">${c.label} <span class="muted small">${c.weight}%</span></span><div class="progress"><i style="width:${c.value||0}%"></i></div><b style="min-width:42px;text-align:right">${c.value==null?'–':c.value}</b></div>`).join('')}</div>
+<div class="card"><h2>${I('device-gamepad-2')}Review quizzes</h2>${g.quizzes.map(q=>`<div class="row"><span class="grow">Week ${q.week}</span><b>${q.pct}%</b>${q.week===g.dropped?'<span class="tag grey">dropped</span>':''}<button class="btn ghost sm" data-a="appeal" data-item="Week ${q.week} review quiz">Appeal</button></div>`).join('')||'<p class="muted">No quizzes yet.</p>'}<div id="apBox"></div></div></div>
+<div class="card" style="margin-top:14px"><h2>${I('message-report')}My appeals</h2>${aps.map(a=>`<div class="row"><div class="grow">${esc(a.item)}<small>${esc(a.reason)}</small>${a.reply?`<small><b>Lecturer:</b> ${esc(a.reply)}</small>`:''}</div><span class="tag ${a.status==='open'?'orange':a.status==='accepted'?'green':'red'}">${esc(a.status)}</span></div>`).join('')||'<p class="muted">None. Appeals must be made within three days.</p>'}
+<button class="btn ghost sm" data-a="appeal" data-item="Other mark" style="margin-top:8px">Appeal another mark</button></div>`;
+};
+
+/* ---------- calendar ---------- */
+let calMonth=null;
+P.calendar=()=>{
+  const st=B.settings,ev={};
+  const add=(d,t,c)=>{(ev[d]=ev[d]||[]).push([t,c])};
+  B.weeks.forEach(w=>{add(w.date,w.type==='exam'?w.title:`Class W${w.week}`,w.type==='exam'?'exam':'');const nx=B.weeks[Number(w.week)];if(w.type!=='exam'&&nx){const d=pd(nx.date);d.setDate(d.getDate()-1);add(iso(d),`Post-lesson W${w.week} due`,'due')}});
+  B.events.forEach(e=>add(e.date,e.title,'event'));
+  if(!calMonth){const d=new Date();const f=B.weeks[0]?pd(B.weeks[0].date):d;calMonth=(d<f?f:d);calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth(),1)}
+  const y=calMonth.getFullYear(),m=calMonth.getMonth(),start=new Date(y,m,1);const off=(start.getDay()+6)%7;start.setDate(1-off);
+  let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);cells+=`<div class="day ${d.getMonth()!==m?'out':''} ${k===today()?'today':''}"><b>${d.getDate()}</b>${(ev[k]||[]).map(e=>`<div class="ev ${e[1]}" title="${esc(e[0])}">${esc(e[0])}</div>`).join('')}</div>`}
+  const up=Object.keys(ev).filter(k=>k>=today()).sort().slice(0,6);
+  return `<div class="pagehead"><div><h1>Academic Calendar</h1><p>Classes every week, ${esc(st.time)}, room ${esc(st.room)}.</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary sm" data-a="cal" data-d="-1" aria-label="Previous month">${I('chevron-left')}</button><b style="min-width:140px;text-align:center">${calMonth.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="btn secondary sm" data-a="cal" data-d="1" aria-label="Next month">${I('chevron-right')}</button></div></div>
+<div class="card"><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="calh">${d}</div>`).join('')}${cells}</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="ev" style="display:inline-block">Class</span><span class="ev due" style="display:inline-block">Due</span><span class="ev exam" style="display:inline-block">Exam</span><span class="ev event" style="display:inline-block">Event</span></div></div>
+<div class="card"><h2>${I('clock')}Coming up</h2>${up.map(k=>ev[k].map(e=>`<div class="row"><span class="grow">${esc(e[0])}</span><span class="muted small">${fmtDate(k)}</span></div>`).join('')).join('')||'<p class="muted">Nothing scheduled.</p>'}</div>`;
+};
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* ---------- lecturer panel ---------- */
+const TILES=[['lecLive','player-play','Live class','Run the session: timer, open and close tasks, attendance, groups, in-class scores.'],['lecWeeks','calendar-week','Course & materials','Edit each week\'s topic, outcomes, materials, tasks and date.'],['lecAssess','list-check','Assignments & quizzes','Question bank for pre-lesson checks, review quizzes and mocks, with item analysis.'],['lecMark','checkbox','Marking','Score exit tickets (0–2) and post-lesson tasks (rubric /16).'],['lecStudents','users','Student progress','Gradebook with syllabus weights, exam scores and the roster.'],['discussion','messages','Discussion moderation','Reply, pin or hide posts.'],['lecSchedule','speakerphone','Calendar & announcements','Post announcements and add calendar events.'],['lecAppeals','message-report','Appeals','Accept or reject students\' mark appeals.']];
+P.lecturer=async()=>{
+  const o=await call('overview');const st=o.settings;
+  return `<div class="welcome" style="min-height:0"><div class="small muted">LECTURER WORKSPACE</div><h1>Week ${st.week}: ${esc((B.weeks[st.week-1]||{}).title)}</h1><p>${o.students} students · ${esc(st.course)} · ${esc(st.semester)}</p><button class="btn" data-go="lecLive">${I('player-play')}Start live class</button></div>
+<div class="stats"><div class="stat"><div class="bubble">${I('headphones')}</div><div><strong>${o.done.pre}/${o.students}</strong><span class="muted small">Pre-lesson done</span></div></div>
+<div class="stat"><div class="bubble">${I('device-gamepad-2')}</div><div><strong>${o.done.quiz}/${o.students}</strong><span class="muted small">Quiz taken</span></div></div>
+<div class="stat"><div class="bubble">${I('checkbox')}</div><div><strong>${o.toMark}</strong><span class="muted small">To mark</span></div></div>
+<div class="stat"><div class="bubble">${I('message-report')}</div><div><strong>${o.appeals}</strong><span class="muted small">Open appeals</span></div></div></div>
+<div class="grid g3">${TILES.map(t=>`<button class="tile" data-go="${t[0]}">${I(t[1])}<h3>${t[2]}</h3><p>${t[3]}</p></button>`).join('')}</div>`;
+};
+const back=`<button class="btn ghost" data-go="lecturer">${I('arrow-left')}Lecturer Panel</button>`;
+
+P.lecLive=async()=>{
+  const st=B.settings,a=await call('attendance',{week:st.week});LIVE=a;
+  const m=Math.floor(live.left/60),s=live.left%60;
+  const groups={};a.groups.forEach(g=>{(groups[g.group]=groups[g.group]||[]).push(g)});
+  const name=e=>(a.roster.find(r=>r.email===e)||{}).name||e;
+  return `<div class="pagehead"><div><h1>Live class</h1><p>${esc((B.weeks[st.week-1]||{}).activity||'')}</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="wkSel" style="margin:0">Current week</label><select id="wkSel" style="width:auto">${B.weeks.map(w=>`<option value="${w.week}" ${Number(w.week)===st.week?'selected':''}>Week ${w.week}</option>`).join('')}</select>${back}</div></div>
+<div class="card"><h2>${I('clock-play')}Session timer</h2><div class="stages">${PATTERN.map((x,i)=>`<div style="flex:${x[1]}" class="${i<live.stage?'done':i===live.stage?'now':''}" title="${x[0]} · ${x[1]} min">${x[2]}</div>`).join('')}</div>
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div><div class="small muted">${PATTERN[live.stage][0]}</div><div class="big" id="clock">${m}:${String(s).padStart(2,'0')}</div></div><button class="btn secondary" data-a="run">${I(live.run?'player-pause':'player-play')}${live.run?'Pause':'Start'}</button><button class="btn ghost" data-a="nextStage">${I('player-skip-forward')}Next stage</button></div>
+<p class="small muted" style="margin:10px 0 0">Reaching "Review quiz" opens the quiz; reaching "Exit ticket" opens the ticket; the end of class opens the post-lesson task.</p></div>
+<div class="grid g2"><div class="card"><h2>${I('toggle-right')}Open and close</h2>${[['pre','Pre-lesson check'],['quiz','Review quiz'],['ticket','Exit ticket'],['post','Post-lesson task']].map(([k,l])=>`<div class="row"><span class="grow">${l}</span><span class="tag ${st.open[k]?'green':'grey'}">${st.open[k]?'open':'closed'}</span><button class="btn sm ${st.open[k]?'ghost':''}" data-a="tog" data-k="${k}">${st.open[k]?'Close':'Open'}</button></div>`).join('')}
+<button class="btn ghost sm" data-a="refreshLive" style="margin-top:8px">${I('refresh')}Refresh counts</button></div>
+<div class="card"><h2>${I('user-check')}Attendance</h2><div style="max-height:320px;overflow:auto">${a.roster.map(r=>`<label class="check"><input type="checkbox" class="att" value="${esc(r.email)}" ${a.present.indexOf(r.email)>=0?'checked':''}>${esc(r.name)}</label>`).join('')}</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-a="saveAtt">Save attendance</button><button class="btn ghost sm" data-a="allAtt">Mark all present</button></div></div></div>
+<div class="card" style="margin-top:14px"><h2>${I('users-group')}Groups, roles and in-class scores</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn secondary sm" data-a="groups">${I('arrows-shuffle')}Make groups of 4 (present students)</button><span class="small muted">Roles: transcriber, listener, checker, reporter.</span></div>
+${Object.keys(groups).map(g=>{const sc=a.inclass.find(x=>groups[g].some(m=>m.email===x.email));return `<div class="row"><div class="grow"><b>Group ${esc(g)}</b><small>${groups[g].map(m=>esc(name(m.email))+' ('+esc(m.role)+')').join(', ')}</small></div>${sc?`<span class="tag green">${esc(sc.score)}/16</span>`:''}<button class="btn ghost sm" data-a="scoreGroup" data-g="${esc(g)}">Score</button></div>`}).join('')}<div id="gScore"></div></div>`;
+};
+let LIVE=null;
+function tickLive(){clearInterval(live.h);live.h=setInterval(()=>{if(!live.run){clearInterval(live.h);return}live.left--;if(live.left<=0){nextStage();return}const c=$('clock');if(c)c.textContent=Math.floor(live.left/60)+':'+String(live.left%60).padStart(2,'0')},1000)}
+async function nextStage(){
+  live.stage=(live.stage+1)%PATTERN.length;live.left=PATTERN[live.stage][1]*60;const nm=PATTERN[live.stage][0];
+  try{
+    if(nm==='Review quiz'){await call('setOpen',{key:'quiz',value:true});await call('setOpen',{key:'pre',value:false});toast('Review quiz opened')}
+    if(nm==='Micro-input')await call('setOpen',{key:'quiz',value:false});
+    if(nm==='Exit ticket'){await call('setOpen',{key:'ticket',value:true});toast('Exit ticket opened')}
+    if(live.stage===0){await call('setOpen',{key:'ticket',value:false});await call('setOpen',{key:'post',value:true});live.run=false;toast('Class ended · post-lesson task opened')}
+  }catch(e){toast(e.message)}
+  await refresh();if(view==='lecLive')render();
+}
+
+P.lecWeeks=a=>`<div class="pagehead"><div><h1>Course &amp; materials</h1><p>Edit what students see each week. Changes save to the Weeks sheet.</p></div>${back}</div>
+<div id="editor"></div>
+<div class="tablewrap"><table><thead><tr><th>Week</th><th>Topic</th><th>Units</th><th>Date</th><th></th></tr></thead><tbody>${B.weeks.map(w=>`<tr><td>${w.week}</td><td>${esc(w.title)}</td><td class="muted">${esc(w.units)}</td><td>${fmtDate(w.date)}</td><td class="n"><button class="btn ghost sm" data-a="editWeek" data-w="${w.week}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
+function editWeek(n){
+  const w=B.weeks[n-1];const f=[['title','Topic'],['units','Units and pages'],['date','Class date (yyyy-mm-dd)'],['outcomes','Outcomes (one per line)',1],['topics','Topics (one per line)',1],['materials','Materials (one per line)',1],['activity','In-class activity'],['pre','Pre-lesson task',1],['review','Review quiz',1],['ticket','Exit ticket',1],['post','Post-lesson task',1]];
+  $('editor').innerHTML=`<div class="card"><h2>${I('edit')}Edit Week ${n}</h2>${f.map(([k,l,t])=>`<label for="e_${k}">${l}</label>${t?`<textarea id="e_${k}">${esc(w[k])}</textarea>`:`<input id="e_${k}" value="${esc(w[k])}">`}`).join('')}<div id="eerr" class="err"></div><button class="btn" data-a="saveWeek" data-w="${n}" style="margin-top:10px">Save</button></div>`;
+  $('editor').scrollIntoView({behavior:'smooth'});
+}
+
+let qKind='quiz',qWeek=null,qType='mcq';
+const KINDS=[['pre','Pre-lesson check (graded 0–2)'],['quiz','Review quiz (graded, in class)'],['practice','Extra practice (not graded)'],['mock-easy','Mock test · easy'],['mock-medium','Mock test · medium'],['mock-hard','Mock test · hard']];
+const curSet=()=>qKind.startsWith('mock')?qKind:`${qKind}-${qWeek}`;
+function typeFields(){
+  const t=qType;
+  if(t==='mcq')return `<div class="grid g2" style="gap:8px">${['A','B','C','D'].map((k,i)=>`<div><label for="no${i}">Option ${k}</label><input id="no${i}" class="ipa"></div>`).join('')}</div><label for="nans">Correct option</label><select id="nans"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><p class="small muted">Options are shuffled for each student. You'll get a warning if the correct option is the longest.</p>`;
+  if(t==='tf')return `<label for="nans">Correct answer</label><select id="nans"><option value="0">True</option><option value="1">False</option></select>`;
+  if(t==='short')return `<label for="nacc">Accepted answers (one per line)</label><textarea id="nacc" placeholder="coalescence&#10;coalescent assimilation"></textarea><p class="small muted">Not case-sensitive. Extra spaces are ignored.</p>`;
+  if(t==='ipa')return `<label for="nacc">Accepted transcriptions (one per line)</label>${keyRow('nacc')}<textarea id="nacc" class="ipa" placeholder="tem bɔɪz"></textarea><p class="small muted">Slashes, brackets and extra spaces are ignored; ":" counts as "ː". A student answer that differs only in stress marks also counts.</p>`;
+  if(t==='match')return `<label for="npairs">Pairs, one per line: item = match (2 to 8 pairs)</label><textarea id="npairs" class="ipa" placeholder="ten boys = assimilation&#10;next day = elision"></textarea><p class="small muted">Students choose the match for each item from a shuffled list. Partly correct answers earn partial marks.</p>`;
+}
+P.lecAssess=async()=>{
+  const st=B.settings;qWeek=qWeek||st.week;const set=curSet();
+  const [qs,an]=await Promise.all([call('questions'),call('itemAnalysis',{set})]);
+  const cur=qs.filter(q=>q.set===set);
+  const where=qKind==='pre'?'Learning Room → task 1, when you open the pre-lesson check':qKind==='quiz'?'Learning Room → task 2, when you open the review quiz in class':qKind==='practice'?'Learning Room → "Extra practice", from that week on':'Learning Room → Mock tests';
+  const ansOf=q=>{const t=q.type||'mcq';if(t==='mcq')return [q.a,q.b,q.c,q.d][Number(q.answer)];if(t==='tf')return Number(q.answer)?'False':'True';if(t==='match')return String(q.pairs||'').split('\n').filter(Boolean).length+' pairs';return String(q.accept||'').split('|').join(' / ')};
+  return `<div class="pagehead"><div><h1>Assignments &amp; quizzes</h1><p>Build question sets. Each set appears on the student page you choose.</p></div>${back}</div>
+<div class="card"><div class="grid g2" style="gap:10px"><div><label for="kSel" style="margin-top:0">Where it appears</label><select id="kSel">${KINDS.map(k=>`<option value="${k[0]}" ${k[0]===qKind?'selected':''}>${k[1]}</option>`).join('')}</select></div>
+<div ${qKind.startsWith('mock')?'hidden':''}><label for="qwSel" style="margin-top:0">Week</label><select id="qwSel">${B.weeks.filter(w=>w.type!=='exam').map(w=>`<option value="${w.week}" ${Number(w.week)===Number(qWeek)?'selected':''}>Week ${w.week} · ${esc(w.title)}</option>`).join('')}</select></div></div>
+<p class="small muted" style="margin:10px 0 0">Students see this set in: ${where}. <button class="btn ghost sm" data-a="previewSet">${I('eye')}Try it as a student</button></p></div>
+<div class="tablewrap"><table><thead><tr><th>Question</th><th>Type</th><th>Answer</th><th class="n">% correct</th><th>Most common wrong answer</th><th></th></tr></thead><tbody>${cur.map(q=>{const it=an.items.find(x=>x.id===q.id)||{};return `<tr><td class="ipa">${esc(q.prompt)}</td><td><span class="tag">${TYPE_LABEL[q.type||'mcq']||'Multiple choice'}</span></td><td class="ipa">${esc(ansOf(q))}</td><td class="n">${it.pct==null?'–':`<span class="tag ${it.pct<65?'orange':'green'}">${it.pct}%</span>`}</td><td class="ipa">${esc(it.wrong||'–')}</td><td class="n"><button class="btn ghost sm" data-a="delQ" data-id="${esc(q.id)}" aria-label="Delete question">${I('trash')}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">No questions in this set yet.</td></tr>'}</tbody></table></div>
+<p class="small muted">${an.taken} submissions so far. Items below 65% are worth reteaching.</p>
+<div class="card"><h2>${I('plus')}Add a question</h2>
+<label for="ntype">Question type</label><select id="ntype">${Object.keys(TYPE_LABEL).map(k=>`<option value="${k}" ${k===qType?'selected':''}>${TYPE_LABEL[k]}</option>`).join('')}</select>
+<label for="nq">Question</label><input id="nq" class="ipa"><label for="nsub">Hint (optional, shown under the question)</label><input id="nsub">
+<div id="tfields">${typeFields()}</div>
+<label for="nexp">Explanation (shown after students submit)</label><input id="nexp"><div id="nqerr" class="err"></div><button class="btn" data-a="addQ" style="margin-top:10px">Add question</button></div>`;
+};
+P.lecAssess.after=()=>{
+  $('kSel').onchange=e=>{qKind=e.target.value;render()};
+  const w=$('qwSel');if(w)w.onchange=e=>{qWeek=+e.target.value;render()};
+  $('ntype').onchange=e=>{qType=e.target.value;$('tfields').innerHTML=typeFields();$('nqerr').textContent=''};
+};
+let markKind='ticket',markAll=false;
+P.lecMark=async()=>{
+  const all=await call('toMark');const st=B.settings;
+  const list=all.filter(r=>r.kind===markKind&&(markAll||r.score===''||r.score==null)).sort((x,y)=>((x.score===''||x.score==null)?0:1)-((y.score===''||y.score==null)?0:1));
+  let body;
+  if(markKind==='ticket')body=list.map(r=>`<div class="row"><div class="grow">${esc(r.name)} · Week ${esc(r.week)}<small class="ipa">${esc(r.answer)}</small></div><div style="display:flex;gap:4px">${[0,1,2].map(v=>`<button class="btn sm ${String(r.score)===String(v)?'on':'ghost'}" data-a="tkScore" data-id="${esc(r.id)}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
+  else body=list.map(r=>{const rb=(()=>{try{return JSON.parse(r.rubric||'[]')}catch(e){return []}})();return `<div style="border-top:1px solid #edf1f6;padding:12px 0" data-post="${esc(r.id)}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(r.name)}</b> · Week ${esc(r.week)} · ${esc(r.ts)}${r.answer?`<div class="small muted">${esc(r.answer)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${lines(r.fileUrl).map((u,i)=>/^https:\/\//.test(u)?`<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">${I('file')}File ${i+1}</a>`:'').join('')}<span class="tag ${r.score!==''&&r.score!=null?'green':'grey'}">${r.score!==''&&r.score!=null?esc(r.score)+'/16':'not scored'}</span></div></div>
+<div class="rub"><span></span>${[4,3,2,1].map(x=>`<span style="text-align:center" class="muted">${x}</span>`).join('')}${RUB.map((c,ci)=>`<span>${c}</span>${[4,3,2,1].map(v=>`<button class="${rb[ci]===v?'on':''}" data-a="rub" data-c="${ci}" data-v="${v}" aria-label="${c} ${v}">${v}</button>`).join('')}`).join('')}</div>
+<label>Feedback</label><input class="pfb" value="${esc(r.feedback)}"><button class="btn sm" data-a="savePost" data-id="${esc(r.id)}" style="margin-top:8px">Save score</button></div>`}).join('');
+  return `<div class="pagehead"><div><h1>Marking</h1><p>Pre-lesson checks and quizzes are marked automatically.</p></div>${back}</div>
+<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn sm ${markKind==='ticket'?'on':'ghost'}" data-a="mk" data-k="ticket">Exit tickets (0–2)</button><button class="btn sm ${markKind==='post'?'on':'ghost'}" data-a="mk" data-k="post">Post-lesson (rubric /16)</button><span class="tag orange" style="align-self:center">${all.filter(r=>r.kind===markKind&&(r.score===''||r.score==null)).length} to mark</span><button class="btn ghost sm" data-a="markAll">${markAll?'Show only unmarked':'Show marked too'}</button></div>
+<div class="card">${markKind==='ticket'?`<p class="small muted" style="margin-top:0">A reasoned wrong answer still earns 1. Week ${st.week}: ${esc((B.weeks[st.week-1]||{}).ticket)}</p>`:''}${body||`<p class="muted">${markAll?'Nothing submitted yet.':'Everything is marked.'}</p>`}</div>`;
+};
+
+P.lecStudents=async()=>{
+  const gb=await call('gradebook');GB=gb;
+  const head=gb[0]?gb[0].components:[];
+  return `<div class="pagehead"><div><h1>Student progress</h1><p>Weighted as in the syllabus · lowest review quiz dropped · type UTS and UAS scores out of 100. The Master sheet updates automatically.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-a="master">${I('refresh')}Refresh Master sheet</button><button class="btn secondary" data-a="csv">${I('copy')}Copy as CSV</button>${back}</div></div>
+<div class="tablewrap"><table><thead><tr><th>Student</th>${head.map(c=>`<th class="n">${c.label}<br>${c.weight}%</th>`).join('')}<th class="n">So far</th></tr></thead><tbody>${gb.filter(s=>s.email).map(s=>`<tr><td style="white-space:nowrap">${esc(s.name)}<div class="small muted">${esc(s.email)}</div></td>${s.components.map(c=>c.key==='uts'||c.key==='uas'?`<td class="n"><input class="exam" data-k="${c.key}" data-e="${esc(s.email)}" value="${c.value==null?'':c.value}" inputmode="decimal" style="width:70px;padding:6px;font-size:14px"></td>`:`<td class="n">${c.value==null?'–':c.value}</td>`).join('')}<td class="n"><b>${s.total==null?'–':s.total}</b></td></tr>`).join('')}</tbody></table></div>
+<div class="card"><h2>${I('id-badge-2')}Accounts</h2><div class="tablewrap" style="margin:0"><table><thead><tr><th>Name</th><th>Gmail</th><th>Status</th><th></th></tr></thead><tbody>${gb.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.email)||'<span class="muted">—</span>'}</td><td>${s.verified?'<span class="tag green">Verified</span>':s.email?'<span class="tag orange">Waiting for email check</span>':'<span class="tag grey">Not registered</span>'}</td><td class="n">${s.email?`<button class="btn ghost sm" data-a="resetAcc" data-e="${esc(s.email)}">Reset account</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Reset clears the password so the student can register again.</p></div>
+<div class="card"><h2>${I('user-plus')}Add students to the class list</h2><label for="paste">One full name per line. Students then choose their name when they register.</label><textarea id="paste" placeholder="Ayu Wulandari"></textarea><div id="perr2" class="err"></div><button class="btn" data-a="import" style="margin-top:10px">Add to roster</button></div>`;
+};
+let GB=null;
+P.lecStudents.after=()=>{document.querySelectorAll('input.exam').forEach(i=>i.onchange=async()=>{const v=i.value.trim();if(v!==''&&(isNaN(+v)||+v<0||+v>100)){toast('Enter 0–100');return}try{await call('examScore',{kind:i.dataset.k,email:i.dataset.e,score:v===''?'':+v});toast('Saved')}catch(e){toast(e.message)}})};
+
+P.lecSchedule=async()=>{
+  return `<div class="pagehead"><div><h1>Calendar &amp; announcements</h1><p>Announcements show on every student's dashboard.</p></div>${back}</div>
+<div class="grid g2"><div class="card"><h2>${I('speakerphone')}New announcement</h2><label for="anT">Title</label><input id="anT"><label for="anB">Message</label><textarea id="anB"></textarea><div id="anErr" class="err"></div><button class="btn" data-a="announce" style="margin-top:10px">Post</button>
+${B.announcements.map(a=>`<div class="row"><div class="grow"><b>${esc(a.title)}</b><small>${esc(a.ts)}</small></div><button class="btn ghost sm" data-a="delAn" data-id="${esc(a.id)}" aria-label="Delete">${I('trash')}</button></div>`).join('')}</div>
+<div class="card"><h2>${I('calendar-plus')}Add calendar event</h2><label for="evD">Date</label><input id="evD" type="date"><label for="evT">Title</label><input id="evT"><div id="evErr" class="err"></div><button class="btn" data-a="addEv" style="margin-top:10px">Add event</button>
+${B.events.map(e=>`<div class="row"><div class="grow"><b>${esc(e.title)}</b><small>${fmtDate(e.date)}</small></div><button class="btn ghost sm" data-a="delEv" data-id="${esc(e.id)}" aria-label="Delete">${I('trash')}</button></div>`).join('')}
+<p class="small muted">Class dates come from the Weeks sheet (Course &amp; materials).</p></div></div>`;
+};
+
+P.lecAppeals=async()=>{
+  const aps=await call('appeals');
+  return `<div class="pagehead"><div><h1>Appeals</h1><p>Students have three days to appeal a mark.</p></div>${back}</div>
+<div class="card">${aps.map(a=>`<div class="row"><div class="grow"><b>${esc(a.name)}</b> · ${esc(a.item)} · ${esc(a.ts)}<small>${esc(a.reason)}</small>${a.status==='open'?`<input id="ap_${esc(a.id)}" placeholder="Reply to the student (optional)" style="margin-top:6px">`:a.reply?`<small><b>Reply:</b> ${esc(a.reply)}</small>`:''}</div>${a.status==='open'?`<button class="btn sm" data-a="resolve" data-id="${esc(a.id)}" data-s="accepted">${I('check')}Accept</button><button class="btn ghost sm" data-a="resolve" data-id="${esc(a.id)}" data-s="rejected">${I('x')}Reject</button>`:`<span class="tag ${a.status==='accepted'?'green':'red'}">${esc(a.status)}</span>`}</div>`).join('')||'<p class="muted">No appeals.</p>'}</div>`;
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){e.preventDefault();go(g.dataset.go,g.dataset.arg);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
+  try{
+  if(a==='preview'){prevFrom=view;PREVIEW=true;go('learning',B.settings.week);return}
+  if(a==='exitPreview'){PREVIEW=false;go(prevFrom&&prevFrom.startsWith('lec')?prevFrom:'lecturer');return}
+  if(a==='key'){const i=$(d.t);if(i){i.value+=d.k;i.focus()}}
+  if(a==='ipacopy'){const v=$('ipaout').value;try{await navigator.clipboard.writeText(v);toast('Copied')}catch(err){$('ipaout').select();toast('Press Ctrl+C to copy')}}
+  if(a==='ipaclear')$('ipaout').value='';
+  if(a==='ticket'){const v=$('tk').value.trim();if(!v){$('tkerr').textContent='Type your answer first.';return}const r=await busy(b,()=>call('submitTicket',{text:v}));if(r&&r.preview){toast('Student view: exit ticket not saved');return}await refresh();toast('Exit ticket sent');render()}
+  if(a==='qpick')pick(+d.j);
+  if(a==='qnext'){QZ.i++;if(QZ.i<QZ.qs.length)ask();else await finishQuiz(b)}
+  if(a==='formsubmit'){
+    const vals=QZ.qs.map((q,i)=>collect(q,i));if(vals.some(v=>v===undefined)){$('qerr').textContent='Answer every item first.';return}
+    QZ.qs.forEach((q,i)=>QZ.ans[q.id]=vals[i]);
+    const r=await busy(b,()=>call('submitQuiz',{set:QZ.set,answers:QZ.ans}));
+    QZ.qs.forEach((q,i)=>{const it=r.items.find(x=>x.id===q.id);
+      if(q.type==='mcq'||q.type==='tf')document.querySelectorAll(`label[data-q="${CSS.escape(q.id)}"]`).forEach(l=>{const j=+l.dataset.j;if(j===it.answer)l.classList.add('right');else if(j===it.chosen)l.classList.add('wrong')});
+      $('fb_'+i).innerHTML=it.score>=1?`<span style="color:var(--green)">Correct</span>${it.explain?' · '+esc(it.explain):''}`:`<span style="color:var(--red)">${it.score>0?`Partly correct (${Math.round(it.score*100)}%)`:'Not quite'}</span>${q.type==='mcq'||q.type==='tf'?'':' · Answer: <span class="ipa">'+esc(ansText(q,it))+'</span>'}${it.explain?' · '+esc(it.explain):''}`});
+    const again=QZ.kind==='practice'||QZ.kind==='mock'||r.preview;
+    b.outerHTML=`<p style="font-weight:600;margin-top:12px">${r.correct} / ${r.total} correct${QZ.kind==='pre'&&!r.preview?` · scored ${r.score}/2`:''}${r.preview?' · student view, not saved':''}</p>${again?`<button class="btn secondary" data-go="quiz" data-arg="${esc(QZ.set)}">Try again</button>`:''}`;
+    if(!r.preview&&QZ.kind!=='practice'){await refresh();drawNav()}
+  }
+  if(a==='qlock'){const q=QZ.qs[QZ.i];const v=collect(q,QZ.i);if(v===undefined){$('gerr').textContent=q.type==='match'?'Match every item first.':'Type your answer first.';return}pick(v)}
+  if(a==='openSubmit')openSubmit(+d.w);
+  if(a==='submitPost'){
+    const fs=[...$('pf').files];if(!fs.length){$('perr').textContent='Choose at least one file.';return}
+    if(fs.length>3||fs.some(f=>f.size>10*1024*1024)){$('perr').textContent='Up to 3 files, 10 MB each.';return}
+    await busy(b,async()=>{b.textContent='Uploading…';const files=await Promise.all(fs.map(readFile));await call('submitPost',{week:+d.w,files,note:$('pn').value})});
+    await refresh();toast('Task submitted');render();
+  }
+  if(a==='fb'){const r=B.responses.find(x=>x.id===d.id);const rb=(()=>{try{return JSON.parse(r.rubric||'[]')}catch(err){return []}})();$('submitBox').innerHTML=`<div class="card"><h2>${I('message-circle')}Feedback · Week ${esc(r.week)}</h2>${RUB.map((c,i)=>`<div class="row"><span class="grow">${c}</span><b>${rb[i]||'–'}/4</b></div>`).join('')}<div class="row"><span class="grow"><b>Total</b></span><b>${esc(r.score)}/16</b></div>${r.feedback?`<p>${esc(r.feedback)}</p>`:''}</div>`;$('submitBox').scrollIntoView({behavior:'smooth'})}
+  if(a==='newpost'){$('newBox').innerHTML=`<div class="card"><h2>${I('plus')}New discussion</h2><label for="npS">Space</label><select id="npS">${SPACES.filter(s=>ME.role==='lecturer'||s!=='Lecturer announcements').map(s=>`<option>${esc(s)}</option>`).join('')}</select><label for="npT">Title</label><input id="npT"><label for="npB">Message</label><textarea id="npB"></textarea><div id="npErr" class="err"></div><button class="btn" data-a="sendpost" style="margin-top:10px">Post</button></div>`;$('npT').focus()}
+  if(a==='sendpost'){const t=$('npT').value.trim(),bd=$('npB').value.trim();if(!t||!bd){$('npErr').textContent='Write a title and a message.';return}await busy(b,()=>call('post',{space:$('npS').value,title:t,body:bd}));toast('Posted');render()}
+  if(a==='reply'){const i=$('r_'+d.id);const v=i.value.trim();if(!v){i.focus();toast('Write a reply first');return}await busy(b,()=>call('post',{parent:d.id,body:v}));render()}
+  if(a==='space'){space=d.s;render()}
+  if(a==='mod'){await busy(b,()=>call('moderate',{id:d.id,op:d.op}));toast(d.op==='pin'?'Pin changed':'Post hidden');render()}
+  if(a==='appeal'){const box=$('apBox');box.innerHTML=`<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px"><label for="apr">Why is the mark for "${esc(d.item)}" wrong?</label><textarea id="apr" placeholder="Name the item and your reason, with the unit page if you can."></textarea><div id="aperr" class="err"></div><button class="btn sm" data-a="apsend" data-item="${esc(d.item)}" style="margin-top:8px">Send appeal</button></div>`;box.scrollIntoView({behavior:'smooth'});$('apr').focus()}
+  if(a==='apsend'){const r=$('apr').value.trim();if(r.length<10){$('aperr').textContent='Give a short reason (at least 10 characters).';return}await busy(b,()=>call('appeal',{item:d.item,reason:r}));toast('Appeal sent');render()}
+  if(a==='cal'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+Number(d.d),1);render()}
+  if(a==='run'){live.run=!live.run;if(live.run)tickLive();render()}
+  if(a==='nextStage')await nextStage();
+  if(a==='tog'){await busy(b,()=>call('setOpen',{key:d.k,value:!B.settings.open[d.k]}));await refresh();render()}
+  if(a==='refreshLive'){await refresh();render();toast('Updated')}
+  if(a==='allAtt')document.querySelectorAll('input.att').forEach(c=>c.checked=true);
+  if(a==='saveAtt'){const rows=[...document.querySelectorAll('input.att')].map(c=>({email:c.value,present:c.checked}));await busy(b,()=>call('saveAttendance',{week:B.settings.week,rows}));toast('Attendance saved')}
+  if(a==='groups'){await busy(b,()=>call('makeGroups',{week:B.settings.week}));toast('Groups sent to students');render()}
+  if(a==='scoreGroup'){$('gScore').innerHTML=`<div class="card" style="margin-top:10px" id="gs"><h2>Score group ${esc(d.g)} · in-class rubric</h2><div class="rub"><span></span>${[4,3,2,1].map(x=>`<span style="text-align:center" class="muted">${x}</span>`).join('')}${RUBC.map((c,ci)=>`<span>${c}</span>${[4,3,2,1].map(v=>`<button data-a="rub" data-c="${ci}" data-v="${v}" aria-label="${c} ${v}">${v}</button>`).join('')}`).join('')}</div><div id="gsErr" class="err"></div><button class="btn sm" data-a="saveGroup" data-g="${esc(d.g)}" style="margin-top:8px">Save for all members</button></div>`}
+  if(a==='rub'){const wrap=b.closest('.rub');wrap.querySelectorAll(`button[data-c="${d.c}"]`).forEach(x=>x.classList.toggle('on',x===b))}
+  if(a==='saveGroup'){const rb=[0,1,2,3].map(c=>{const on=$('gs').querySelector(`button[data-c="${c}"].on`);return on?+on.dataset.v:0});if(rb.includes(0)){$('gsErr').textContent='Choose a level for every criterion.';return}await busy(b,()=>call('scoreInclass',{week:B.settings.week,group:d.g,score:rb.reduce((x,y)=>x+y,0),rubric:rb}));toast('Saved');render()}
+  if(a==='editWeek')editWeek(+d.w);
+  if(a==='saveWeek'){const p={week:+d.w};['title','units','date','outcomes','topics','materials','activity','pre','review','ticket','post'].forEach(k=>p[k]=$('e_'+k).value);if(!/^\d{4}-\d{2}-\d{2}$/.test(p.date)){$('eerr').textContent='Use the date format yyyy-mm-dd.';return}await busy(b,()=>call('saveWeek',p));await refresh();toast('Week '+d.w+' saved');render()}
+  if(a==='delQ'){await busy(b,()=>call('deleteQuestion',{id:d.id}));await refresh();render()}
+  if(a==='previewSet'){prevFrom=view;PREVIEW=true;go('quiz',curSet());return}
+  if(a==='addQ'){const q={set:curSet(),type:qType,prompt:$('nq').value.trim(),sub:$('nsub').value.trim(),explain:$('nexp').value.trim()};
+    if(!q.prompt){$('nqerr').textContent='Write the question.';return}
+    if(qType==='mcq'){const o=[0,1,2,3].map(i=>$('no'+i).value.trim()),ans=+$('nans').value;if(o.some(x=>!x)){$('nqerr').textContent='Fill in all four options.';return}
+      const L=o.map(x=>x.length);if(L[ans]===Math.max(...L)&&L.filter(x=>x===L[ans]).length===1&&!b.dataset.ok){b.dataset.ok=1;$('nqerr').textContent='The correct option is the longest. Make the options closer in length, or click Add again if it is a key term.';return}
+      Object.assign(q,{a:o[0],b:o[1],c:o[2],d:o[3],answer:ans})}
+    if(qType==='tf')q.answer=+$('nans').value;
+    if(qType==='short'||qType==='ipa'){q.accept=$('nacc').value;if(!q.accept.trim()){$('nqerr').textContent='Add at least one accepted answer.';return}}
+    if(qType==='match'){q.pairs=$('npairs').value;const n=q.pairs.split('\n').filter(l=>l.includes('=')&&l.split('=')[0].trim()&&l.split('=').slice(1).join('=').trim()).length;if(n<2||n>8){$('nqerr').textContent='Add 2 to 8 pairs, one per line: item = match.';return}}
+    await busy(b,()=>call('addQuestion',{q}));await refresh();toast('Question added');render()}
+  if(a==='mk'){markKind=d.k;render()}
+  if(a==='markAll'){markAll=!markAll;render()}
+  if(a==='tkScore'){await busy(b,()=>call('score',{id:d.id,score:+d.v}));render()}
+  if(a==='savePost'){const box=b.closest('[data-post]');const rb=[0,1,2,3].map(c=>{const on=box.querySelector(`button[data-c="${c}"].on`);return on?+on.dataset.v:0});if(rb.includes(0)){toast('Choose a level for every criterion');return}await busy(b,()=>call('score',{id:d.id,score:rb.reduce((x,y)=>x+y,0),rubric:rb,feedback:box.querySelector('.pfb').value}));toast('Saved');render()}
+  if(a==='csv'){const head=['Name','Email'].concat(GB[0]?GB[0].components.map(c=>c.label):[]).concat(['So far']);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const txt=[head.map(q).join(',')].concat(GB.map(s=>[s.name,s.email].concat(s.components.map(c=>c.value)).concat([s.total]).map(q).join(','))).join('\n');try{await navigator.clipboard.writeText(txt);toast('Copied. Paste into Sheets.')}catch(err){toast('Copy blocked by the browser')}}
+  if(a==='import'){const list=$('paste').value.split('\n').map(x=>x.split(',')[0].trim()).filter(Boolean).map(n=>({name:n}));if(!list.length){$('perr2').textContent='Type at least one name.';return}const n=await busy(b,()=>call('addStudents',{list}));toast(n+' added');render()}
+  if(a==='resetAcc'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to reset';return}await busy(b,()=>call('resetStudent',{email:d.e}));toast('Account reset');render()}
+  if(a==='master'){await busy(b,()=>call('refreshMaster'));toast('Master sheet updated')}
+  if(a==='announce'){const t=$('anT').value.trim();if(!t){$('anErr').textContent='Add a title.';return}await busy(b,()=>call('announce',{title:t,body:$('anB').value}));await refresh();toast('Posted');render()}
+  if(a==='delAn'){await busy(b,()=>call('deleteAnnouncement',{id:d.id}));await refresh();render()}
+  if(a==='addEv'){const dt=$('evD').value,t=$('evT').value.trim();if(!dt||!t){$('evErr').textContent='Add a date and a title.';return}await busy(b,()=>call('addEvent',{date:dt,title:t}));await refresh();toast('Event added');render()}
+  if(a==='delEv'){await busy(b,()=>call('deleteEvent',{id:d.id}));await refresh();render()}
+  if(a==='resolve'){const i=$('ap_'+d.id);await busy(b,()=>call('resolve',{id:d.id,status:d.s,reply:i?i.value:''}));toast('Appeal '+d.s);render()}
+  }catch(err){toast(err.message)}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='wkSel'){try{await call('setWeek',{week:+e.target.value});await refresh();drawNav();toast('Current week set · all tasks closed');render()}catch(err){toast(err.message)}}
+});
+document.addEventListener('input',e=>{const er=e.target.closest('.card')&&e.target.closest('.card').querySelector('.err');if(er&&e.target.matches('input,textarea'))er.textContent=''});
+
+function showLogin(){$('loginView').hidden=false;$('appView').hidden=true;
+  if(/[?&]verified=1/.test(location.search)){setRole('student');const n=$('notice');n.hidden=false;n.textContent='Your Gmail is verified. Sign in with your Gmail and password.';history.replaceState(null,'',location.pathname)}
+  else if(store.get('epp_registered'))setRole('student');else pane('pReg');}
+try{PUB=JSON.parse(store.get('epp_pub')||'null')}catch(e){}
+if(TOKEN)start();else showLogin();
+if(!TOKEN)loadPub().then(p=>{if(p&&!$('pReg').hidden)$('rn').innerHTML=nameOptions(p.names)});
+})();
+</script>
+</body>
+</html>
