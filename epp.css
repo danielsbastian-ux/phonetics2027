@@ -1,0 +1,37 @@
+/* Shared look of the week pages. Same colours and shapes as index.html. */
+:root{color-scheme:light;--navy:#123d78;--blue:#1768c5;--ink:#152744;--muted:#5f6f88;--line:#e1e8f3;--bg:#f7f9fd;--green:#137353;--greenbg:#e5f7f0;--orange:#8f5a0c;--orangebg:#fff3df;--red:#c0392b;--redbg:#fdecea}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}a{color:var(--blue)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2;text-wrap:balance}
+input[type=text],textarea,select{width:100%;border:1px solid #b9c6da;border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.btn{border:0;background:var(--blue);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.alt{background:#edf4ff;color:#1259ab;border:1px solid #d5e5ff}.btn:disabled{opacity:.55;cursor:default}
+#top{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+#top b{margin-right:auto}
+#note{background:var(--orangebg);color:#6d4508;padding:9px 16px;font-size:14px}
+#wrap{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1240px;margin:auto}
+#steps{padding:20px 12px;position:sticky;top:0;align-self:start;display:grid;gap:4px}
+#steps a{padding:9px 13px;border-radius:12px;text-decoration:none;color:#31425f;font-weight:600;line-height:1.3;display:block}
+#steps small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+#steps a.on{background:var(--navy);color:#fff}#steps a.on small{color:#cfe0f7}#steps a.done::after{content:"Sent";float:right;font-size:13px;background:var(--greenbg);color:var(--green);border-radius:20px;padding:0 9px;margin-top:-1.4em}
+main{padding:20px 20px 60px}
+main>section>h1{font-size:30px}main>section>p.lead{margin:6px 0 18px;max-width:66ch;color:#3d4f6c}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card>h2{font-size:20px;margin-bottom:8px}.card p+p,.card ul+p,.card p+ul{margin-top:8px}.card p,.card li{max-width:70ch}.card ul,.card ol{padding-left:20px;margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.muted{color:var(--muted);font-size:14px}.err{color:var(--red);font-size:14px}.ok{color:var(--green);font-size:14px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid #b9c6da;background:#fff;border-radius:10px;min-height:44px;padding:6px 14px}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.seg button.right{background:var(--greenbg);border-color:var(--green);color:var(--ink)}.seg button.wrong{background:var(--redbg);border-color:var(--red);color:var(--ink)}
+.item{padding:14px 0;border-top:1px solid #edf1f6}.item:first-of-type{border-top:0}.item>p{font-weight:600;margin-bottom:8px}
+.send{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.lec{background:#eef4ff;border-radius:12px;padding:10px 16px;margin-bottom:14px}.lec summary{cursor:pointer;font-weight:600;min-height:28px}
+.next{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.key{background:var(--greenbg);border-radius:12px;padding:12px 16px;margin-top:14px}
+audio{width:100%;margin-top:10px}
+@media(max-width:900px){#wrap{display:block}#steps{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:8px;z-index:5}#steps a{flex:none}#steps small,#steps a.done::after{display:none}#steps a.done{color:var(--green)}#steps a.on.done{color:#fff}main{padding:16px 16px 50px}main>section>h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
