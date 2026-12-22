@@ -388,6 +388,8 @@ const CONFIG={
   API_URL:'https://script.google.com/macros/s/AKfycbyE_kgJ9BKjp2_t7GdWp7uCuFDofMfT_tevggd6NTMyASREYxN8KdH75K18UHqHWkZWsw/exec',
   /* Class page of each week, in the same folder as this file. Add a line when a week is ready, e.g. 2:'week-02.html' */
   WEEK_PAGES:{1:'week-01.html'},
+  /* Other pages of a week, shown to you on the Lecturer Panel */
+  MORE_PAGES:{1:[['Study page','week-01-study.html'],['Games','week-01-games.html']]},
   FIREBASE:{apiKey:'AIzaSyBtVmp-8KHOIK70evToRXov7YWn1B-pX-E',authDomain:'phonetics2026-b22cf.firebaseapp.com',projectId:'phonetics2026-b22cf',appId:'1:3832445130:web:1783c209e4b51eccaddc33'}
 };
 /* ================================================= */
@@ -785,6 +787,7 @@ const TILES=[['lecLive','player-play','Live class','Run the session: timer, open
 P.lecturer=async()=>{
   const o=await getData('overview','overview');const st=o.settings;
   return `<div class="welcome" style="min-height:0"><div class="small muted">LECTURER WORKSPACE</div><h1>Week ${st.week}: ${esc((B.weeks[st.week-1]||{}).title)}</h1><p>${o.students} students · ${esc(st.course)} · ${esc(st.semester)}</p><button class="btn" data-go="lecLive">${I('player-play')}Start live class</button></div>
+<div class="card"><h2>${I('books')}Class pages</h2>${Object.keys(CONFIG.WEEK_PAGES).map(n=>`<div class="row"><span class="grow">Week ${n} · ${esc((B.weeks[n-1]||{}).title||'')}</span><a class="btn sm" style="text-decoration:none" href="${esc(CONFIG.WEEK_PAGES[n])}">Class page</a>${((CONFIG.MORE_PAGES||{})[n]||[]).map(x=>`<a class="btn ghost sm" style="text-decoration:none" href="${esc(x[1])}">${esc(x[0])}</a>`).join('')}</div>`).join('')}<p class="small muted" style="margin:10px 0 0">Students open the class page from Learning Room.</p></div>
 <div class="stats"><div class="stat"><div class="bubble">${I('headphones')}</div><div><strong>${o.done.pre}/${o.students}</strong><span class="muted small">Pre-lesson done</span></div></div>
 <div class="stat"><div class="bubble">${I('device-gamepad-2')}</div><div><strong>${o.done.quiz}/${o.students}</strong><span class="muted small">Quiz taken</span></div></div>
 <div class="stat"><div class="bubble">${I('checkbox')}</div><div><strong>${o.toMark}</strong><span class="muted small">To mark</span></div></div>
