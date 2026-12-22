@@ -12,6 +12,9 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .btn.alt{background:#edf4ff;color:#1259ab;border:1px solid #d5e5ff}.btn:disabled{opacity:.55;cursor:default}
 #top{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
 #top b{margin-right:auto}
+#top .nv{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600;color:inherit;background:#fff}
+#top .nv:hover{background:#eef4fd}
+@media(max-width:620px){#top b{order:3}#top #me{order:4}#top .nv:first-child{margin-right:auto}}
 #note{background:var(--orangebg);color:#6d4508;padding:9px 16px;font-size:14px}
 #wrap{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1240px;margin:auto}
 #steps{padding:20px 12px;position:sticky;top:0;align-self:start;display:grid;gap:4px}

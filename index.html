@@ -295,6 +295,7 @@ tr:last-child td{border-bottom:0}
 .sidebottom{margin-top:auto;background:#edf4ff;padding:15px;border-radius:16px;color:var(--navy);font-size:13px}
 main{padding:20px 28px 48px;max-width:1240px;width:100%}
 .topbar{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.profile .btn{white-space:nowrap;flex:none}.profile .btn svg{flex:none}@media(max-width:480px){.profile{width:100%}#uname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .topbar .wk{font-weight:600;color:var(--navy)}
 .profile{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
 .avatar{width:38px;height:38px;border-radius:50%;background:#dceaff;display:grid;place-items:center;font-weight:700;color:var(--navy)}
@@ -312,7 +313,7 @@ main{padding:20px 28px 48px;max-width:1240px;width:100%}
 <div class="sidebottom" id="sideNote"></div>
 </aside>
 <main>
-<header class="topbar"><span class="wk" id="topWeek"></span><div class="profile"><div class="avatar" id="avatar"></div><span id="uname"></span><button class="btn ghost sm" id="logout"><svg class="i" aria-hidden="true"><use href="#ti-logout"/></svg>Sign out</button></div></header>
+<header class="topbar"><span class="wk" id="topWeek"></span><div class="profile"><button class="btn ghost sm" id="homeBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v10h11V10"/></svg>Home</button><div class="avatar" id="avatar"></div><span id="uname"></span><button class="btn ghost sm" id="logout"><svg class="i" aria-hidden="true"><use href="#ti-logout"/></svg>Sign out</button></div></header>
 <div id="view"><div class="loading">Loading…</div></div>
 </main>
 </div>
@@ -511,7 +512,7 @@ $('loginBtn').onclick=e=>busy(e.currentTarget,async()=>{
 ['le','lp','lle','lpin'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()}));
 ['rn','re','rp','rp2'].forEach(i=>$(i).addEventListener('input',()=>$('rerr').textContent=''));
 ['le','lp','lle','lpin'].forEach(i=>$(i).addEventListener('input',()=>$('lerr').textContent=''));
-function signOut(){C={};store.del('epp_cache');TOKEN=null;$('notice').hidden=true;store.del('epp_token');store.del('epp_boot');ME=null;B=null;clearInterval(timer);clearInterval(poll);try{if(FB||window.firebase)fb().signOut()}catch(e){}setRole('student');$('appView').hidden=true;$('loginView').hidden=false}
+function signOut(){history.replaceState(null,'',location.pathname);C={};store.del('epp_cache');TOKEN=null;$('notice').hidden=true;store.del('epp_token');store.del('epp_boot');ME=null;B=null;clearInterval(timer);clearInterval(poll);try{if(FB||window.firebase)fb().signOut()}catch(e){}setRole('student');$('appView').hidden=true;$('loginView').hidden=false}
 $('logout').onclick=signOut;
 
 let poll=null,lastOpen='';
@@ -521,13 +522,13 @@ async function start(){
   $('loginView').hidden=true;$('appView').hidden=false;$('view').innerHTML='<div class="loading">Loading your class…</div>';
   loadC();
   const cached=(()=>{try{const c=JSON.parse(store.get('epp_boot')||'null');return c&&c.token===TOKEN?c.b:null}catch(e){return null}})();
-  if(cached){B=cached;ME=B.user;paintUser();PREVIEW=false;go(ME.role==='lecturer'?'lecturer':'dashboard')}
+  if(cached){B=cached;ME=B.user;paintUser();PREVIEW=false;openFirst()}
   try{B=await call('boot');ME=B.user;store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){if(!cached)showLogin();return}
   if(B.grades)C.grades={v:B.grades,t:Date.now()};
   prefetch();
   if(cached){drawNav();if(!typing())render();startPoll();return}
   $('loginView').hidden=true;$('appView').hidden=false;
-  paintUser();PREVIEW=false;go(ME.role==='lecturer'?'lecturer':'dashboard');startPoll();
+  paintUser();PREVIEW=false;openFirst();startPoll();
 }
 function paintUser(){$('avatar').textContent=ME.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();$('uname').textContent=ME.name}
 async function refresh(){B=await call('boot');ME=B.user;if(B.grades)C.grades={v:B.grades,t:Date.now()};try{store.set('epp_boot',JSON.stringify({token:TOKEN,b:B}))}catch(e){}}
@@ -546,7 +547,25 @@ function drawNav(){
   $('sideNote').innerHTML=PREVIEW?'<b>Student view</b><br><span class="muted">Every task is open. Nothing you do here is saved.</span>':`<b>${esc(st.course)}</b><br><span class="muted">${esc(st.time)} · Room ${esc(st.room)}</span>`;
   $('topWeek').textContent=`Week ${st.week} · ${(B.weeks[st.week-1]||{}).title||''}`;
 }
-function go(v,a){view=v;arg=a;clearInterval(timer);drawNav();render();window.scrollTo(0,0)}
+/* Each page gets its own address, so the browser's Back button moves inside the site. The home page is the dashboard, or the Lecturer Panel for you. */
+const homeView=()=>ME.role==='lecturer'&&!PREVIEW?'lecturer':'dashboard';
+function go(v,a,quiet){
+  const same=view===v&&arg===a;view=v;arg=a;clearInterval(timer);
+  if(!quiet){const s={v,a:a===undefined||typeof a==='object'?null:a,p:PREVIEW},h='#'+v+(v==='learning'&&a?'-'+a:'');history[same||!history.state?'replaceState':'pushState'](s,'',location.pathname+h)}
+  drawNav();render();window.scrollTo(0,0)}
+/* The page to show first: the one in the address, if this person may see it */
+function openFirst(){const f=firstView();history.replaceState({v:f[0],a:f[1]===undefined?null:f[1],p:false},'',location.pathname+'#'+f[0]+(f[1]?'-'+f[1]:''));go(f[0],f[1],true)}
+function firstView(){
+  const m=location.hash.match(/^#([a-zA-Z]+)(?:-(\d+))?$/),home=homeView();if(!m)return [home];
+  const ok=NAV.map(n=>n[0]).concat('mock',ME.role==='lecturer'?TILES.map(t=>t[0]).concat('lecturer'):[]);
+  if(ok.indexOf(m[1])<0||(ME.role==='lecturer'&&/^(dashboard|assignments|grades|mock)$/.test(m[1])))return [home];
+  const n=Number(m[2]);return m[1]==='learning'&&n>=1&&n<=16&&(ME.role==='lecturer'||n<=B.settings.week)?['learning',n]:[m[1]]}
+window.addEventListener('popstate',e=>{
+  if(!ME||!B||$('appView').hidden)return;
+  const s=e.state;if(!s){const f=firstView();go(f[0],f[1],true);return}
+  PREVIEW=!!s.p&&ME.role==='lecturer';
+  if(s.v==='quiz')go('learning',undefined,true);else go(s.v,s.a===null?undefined:s.a,true)});
+$('homeBtn').addEventListener('click',()=>go(homeView()));
 const asStudent=()=>ME.role!=='lecturer'||PREVIEW;
 async function render(){
   const el=$('view');RK=new Set();

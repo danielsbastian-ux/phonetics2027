@@ -24,7 +24,7 @@ h2{font-size:clamp(30px,4.6vw,46px);margin-bottom:14px}.lead{max-width:62ch;font
 <style>
 #hero{background:var(--sea);color:#fff;padding-top:24px}
 #nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px;margin-bottom:clamp(20px,4vw,48px)}
-#nav b{margin-right:auto}#nav a{text-decoration:none;min-height:44px;display:flex;align-items:center;opacity:.9}
+#nav b{margin-right:auto}@media(max-width:820px){#nav .nv{order:-1}#nav .nv:first-child{margin-right:auto}#nav b{display:none}}#nav .nv{background:var(--deep);border-radius:10px;padding:0 14px;font-weight:600;opacity:1}#nav a{text-decoration:none;min-height:44px;display:flex;align-items:center;opacity:.9}
 .hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center}
 #hero h1{font-size:clamp(40px,6.5vw,72px)}#hero h1 em{font-style:normal;color:var(--sun)}
 #hero .lead{margin-top:18px;opacity:.95}
@@ -34,7 +34,7 @@ h2{font-size:clamp(30px,4.6vw,46px);margin-bottom:14px}.lead{max-width:62ch;font
 @media(max-width:820px){.hg{grid-template-columns:1fr}#globe{max-width:440px;margin:auto}}
 </style>
 <header id="hero" class="band"><div class="in">
-<nav id="nav" aria-label="Sections"><b>English Phonetics · Week 1</b><a href="#words">Three words</a><a href="#pyramid">The pyramid</a><a href="#britain">Britain</a><a href="#world">The world</a><a href="#check">Check</a></nav>
+<nav id="nav" aria-label="Pages and sections"><a class="nv" href="week-01.html#learn"><span aria-hidden="true">←</span>&nbsp;Week 1 class page</a><b></b><a href="#words">Three words</a><a href="#pyramid">The pyramid</a><a href="#britain">Britain</a><a href="#world">The world</a><a href="#check">Check</a><a class="nv" href="index.html#"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v10h11V10"/></svg>&nbsp;Home</a></nav>
 <div class="hg"><div>
 <h1>Everyone has an <em>accent</em>.</h1>
 <p class="lead">Even the newsreader. Even your teacher. Even you. This week we learn the words to describe how people speak, and we meet the accent we use as our model.</p>
