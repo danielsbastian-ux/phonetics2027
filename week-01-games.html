@@ -56,8 +56,8 @@ h1,h2,p{margin:0}h1,h2{line-height:1.1;font-weight:800;text-wrap:balance}
 <div><h2>Accent Pilot</h2><p>Fly to the right airport. Find each variety, then sort British from American type, and first from second language.</p><p class="best" id="b1"></p><button class="go" id="p1">Play Accent Pilot</button></div>
 </article>
 </section>
-<section id="rules" aria-label="Extra points for your best round in each game"><p><b>6–7</b>correct: 1 point</p><p><b>8–9</b>correct: 2 points</p><p><b>10</b>correct: 3 points</p></section>
-<p>Only your first try at each question counts as correct. Questions you miss come back in your next rounds. The most you can earn is 6 extra points, 3 from each game.</p>
+<section id="rules" aria-label="Practice points for your best round in each game"><p><b>6–7</b>correct: 1 point</p><p><b>8–9</b>correct: 2 points</p><p><b>10</b>correct: 3 points</p></section>
+<p>Only your first try at each question counts as correct. Questions you miss come back in your next rounds. The most you can earn is 6 practice points, 3 from each game. They do not change your grade.</p>
 <p>Based on Collins, Mees and Carley (2019), <i>Practical English Phonetics and Phonology</i>, Unit A1.</p>
 </main>
 
@@ -217,7 +217,7 @@ function finish(){
  store.set('best'+G,Math.max(b,c));const ids=missed.map(i=>i.id),ok=items.filter(i=>!ids.includes(i.id)).map(i=>i.id);
  store.set('miss'+G,[...new Set([...store.get('miss'+G,[]).filter(i=>!ok.includes(i)),...ids])]);
  $('eh').textContent=`${c} of 10 correct`;
- $('sc').textContent=`${p==1?'1 extra point':p+' extra points'} for this round. `+(c>b?'This is your new best.':`Your best is ${b} of 10.`)+(p<3?` Next goal: ${c<6?6:c<8?8:10} correct.`:'');
+ $('sc').textContent=`${p==1?'1 practice point':p+' practice points'} for this round. `+(c>b?'This is your new best.':`Your best is ${b} of 10.`)+(p<3?` Next goal: ${c<6?6:c<8?8:10} correct.`:'');
  $('rh').textContent=missed.length?'Look at these again':'Nothing to review';
  $('rl').replaceChildren(...missed.map(i=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent=i.k==0||!G?i.q:i.q+' ('+i.a+')';l.append(b,(G?'':i.a+'. ')+i.e);return l}));
  $('note').textContent=G?'':'Remember: higher on the pyramid means more social prestige, not better English.';
@@ -229,7 +229,7 @@ async function save(){const r=last,s=$('ss');$('retry').hidden=true;
  if(!EPP.live){s.textContent=EPP.error||'Not saved: you are not signed in. Sign in on the main site to earn points.';return}
  s.textContent='Saving your score…';
  try{const x=await EPP.call('saveGame',r);if(r!==last)return;if(x.preview){s.textContent='Lecturer view: not saved.';return}
-  store.set('best'+KEYS.indexOf(r.game),x.best);best();s.textContent=`Saved. You have ${x.total} of 6 extra points.`}
+  store.set('best'+KEYS.indexOf(r.game),x.best);best();s.textContent=`Saved. You have ${x.total} of 6 practice points.`}
  catch(e){if(r!==last)return;s.textContent='Your score was not saved. '+e.message;$('retry').hidden=!!e.session}}
 function best(){[0,1].forEach(i=>{const b=store.get('best'+i,null);$('b'+i).textContent=b==null?'Not played yet':`Your best: ${b} of 10 (${pts(b)} of 3 points)`})}
 

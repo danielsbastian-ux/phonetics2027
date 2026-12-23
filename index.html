@@ -445,12 +445,20 @@ async function busy(btn,fn){if(btn)btn.disabled=true;try{return await fn()}final
 
 /* ---------- static course info (syllabus v1.3) ---------- */
 const CPMK=['Explain accent variation in English, including GB, GA, second-language varieties and attitudes to accents.','Distinguish phonemes and allophones, and transcribe words and short connected speech using strong, weak and contracted forms.','Describe how speech is produced and classify English consonants and vowels by their articulation.','Recognise and produce the main features of connected speech, word stress, rhythm and basic intonation.','Relate English spelling to sound and analyse syllable structure, including consonant clusters.','Identify the pronunciation errors that most affect intelligibility and plan simple pronunciation practice.'];
-const WEIGHTS=[['Attendance and participation',10],['Pre-lesson tasks',5],['In-class activities',10],['Review quizzes and mock tests',10],['Exit tickets',5],['Post-lesson tasks',10],['Midterm exam (UTS)',25],['Final exam (UAS)',25]];
-const PATTERN=[['Opening and pre-lesson check',10,'Opening'],['Review quiz',15,'Quiz'],['Micro-input',20,'Input'],['Group task part 1',35,'Group task 1'],['Break',15,'Break'],['Group task part 2 and sharing',30,'Group task 2'],['Debrief',15,'Debrief'],['Exit ticket',10,'Exit ticket']];
-const PLANS={1:[['Course orientation, quiz and recording',25,'Orientation'],...PATTERN.slice(2)],9:PATTERN.map(x=>x[0]==='Review quiz'?['Midterm feedback',15,'Feedback']:x)};
-const plan=()=>(B.weeks[B.settings.week-1]||{}).type==='exam'?[['Exam',120,'Exam']]:PLANS[B.settings.week]||PATTERN;
+const WEIGHTS=[['Attendance and participation',10],['Pre-lesson tasks',5],['In-class activities',10],['Six review quizzes and mock midterm',10],['Exit tickets',5],['Post-lesson tasks',10],['Midterm exam (UTS)',25],['Final project (UAS)',25]];
+/* Every class: 135 working minutes and a 15-minute break */
+const QUIZ_WEEKS=[3,5,7,11,13,15];
+const TAIL=[['Break',15,'Break'],['Group task part 2 and sharing',35,'Group task 2'],['Debrief',15,'Debrief'],['Exit ticket',10,'Exit ticket']];
+const PATTERN=[['Warm-up, pre-lesson answers and recall questions',15,'Warm-up'],['Micro-input',20,'Input'],['Group task part 1',40,'Group task 1'],...TAIL];
+const QPATTERN=[['Warm-up and pre-lesson answers',5,'Warm-up'],['Review quiz',15,'Quiz'],['Micro-input',20,'Input'],['Group task part 1',35,'Group task 1'],...TAIL];
+const PLANS={1:[['Course orientation, quiz and recording',25,'Orientation'],['Micro-input',20,'Input'],['Group task part 1',35,'Group task 1'],['Break',15,'Break'],['Group task part 2 and sharing',30,'Group task 2'],['Debrief',15,'Debrief'],['Exit ticket',10,'Exit ticket']],
+8:[['Settling in',10,'Start'],['Parts A to C: listen, describe, transcribe',75,'Parts A–C'],['Break',15,'Break'],['Part D: speaking, and self-review',40,'Part D'],['Check that everything has arrived',10,'Check']],
+9:QPATTERN.map(x=>x[0]==='Review quiz'?['Midterm feedback',15,'Feedback']:x),
+16:[['Set up the tables',5,'Set up'],['Live check, alone',20,'Live check'],['Mini-lessons, round 1',45,'Round 1'],['Break',15,'Break'],['Mini-lessons, round 2',45,'Round 2'],['Reflect and send files',20,'Send files']]};
+const isExam=()=>(B.weeks[B.settings.week-1]||{}).type==='exam';
+const plan=()=>PLANS[B.settings.week]||(isExam()?[['Exam',120,'Exam']]:QUIZ_WEEKS.includes(Number(B.settings.week))?QPATTERN:PATTERN);
 const resetLive=()=>{live.run=false;live.stage=0;live.left=plan()[0][1]*60;live.week=B.settings.week};
-const POLICY=[['Late work','Pre-lesson tasks and exit tickets close on time. Post-lesson tasks up to 24 hours late lose 20%; after that, 0 unless documented.'],['Speaking in class','Speaking tasks are done first in pairs or small groups. No one is made to perform alone before they are ready.'],['AI use','No AI or automatic transcription for quizzes, exit tickets, transcription tasks or exams. AI may be used to check English in reflections if you say so.'],['Devices','Bring a phone or laptop with earphones. Sign in with your Gmail and password.'],['Appeals','Use the appeal button within three days.']];
+const POLICY=[['Late work','Pre-lesson tasks and exit tickets close on time. Post-lesson tasks up to 24 hours late lose 20%; after that, 0 unless documented.'],['Speaking in class','Speaking tasks are done first in pairs or small groups. No one is made to perform alone before they are ready.'],['AI use','No AI or automatic transcription for quizzes, exit tickets, transcription tasks, the midterm or the final project. AI may be used to check English in reflections if you say so.'],['Devices','Bring a phone or laptop with earphones. Sign in with your Gmail and password.'],['Appeals','Use the appeal button on the Grades page within three days.']];
 const RUB=['Transcription accuracy','Analysis','Use of the textbook','Recording or presentation'];
 const RUBC=['Accuracy','Listening and production','Use of the textbook','Role and teamwork'];
 const KEYS=['iː','ɪ','e','æ','ɑː','ɒ','ɔː','ʊ','uː','ʌ','ɜː','ə','eɪ','aɪ','ɔɪ','əʊ','aʊ','ɪə','ɛː','ʊə','θ','ð','ʃ','ʒ','ʧ','ʤ','ŋ','j','ʔ','ˈ','ˌ','ː','/'];
@@ -572,7 +580,7 @@ async function render(){
   try{const h=await P[view](arg);if(typeof h==='string')el.innerHTML=h;if(P[view].after)P[view].after(arg)}
   catch(e){el.innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`}
 }
-const hw=n=>(B.settings.homework||[]).find(h=>h.week===Number(n)),isMockWeek=n=>Number(n)===7||Number(n)===15;
+const hw=n=>(B.settings.homework||[]).find(h=>h.week===Number(n)),isMockWeek=n=>Number(n)===7,isProjWeek=n=>Number(n)===15;
 const mine=(kind,week)=>B.responses.find(r=>r.kind===kind&&Number(r.week)===Number(week));
 const P={};
 
@@ -580,7 +588,7 @@ const P={};
 function taskStatus(k){
   const st=B.settings,w=st.week,r=mine(k,w);
   if(r)return r.score!==''&&r.score!=null?`<span class="tag green">Done · ${esc(r.score)}/${esc(r.max)}</span>`:`<span class="tag green">Sent</span>`;
-  if(k==='post'&&isMockWeek(w)&&st.open.post)return `<span class="tag orange">Mock tests open</span>`;
+  if(k==='post'&&isMockWeek(w)&&st.open.post)return `<span class="tag orange">Mock midterm open</span>`;
   if(st.open[k])return `<span class="tag orange">Open now</span>`;
   return `<span class="tag grey">${{pre:'Closed',quiz:'Opens in class',ticket:'Opens at end of class',post:'Opens after class'}[k]}</span>`;
 }
@@ -606,7 +614,7 @@ ${B.events.filter(e=>e.date>=today()).slice(0,3).map(e=>`<div class="row"><div c
 <div class="card"><h2>${I('activity')}Recent activity</h2>${B.responses.slice(-5).reverse().map(r=>`<div class="row"><div class="grow">${actLabel(r)}<small>${esc(r.ts)}</small></div>${r.score!==''&&r.score!=null?`<span class="tag green">${esc(r.score)}/${esc(r.max)}</span>`:''}</div>`).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
 };
 
-const MOCKN={mid:'Mock midterm',final:'Mock final'},mockName=s=>{const [,a,b]=String(s).split('-');return `${MOCKN[a]||'Mock test'} · ${b||''}`};
+const MOCKN={mid:'Mock midterm'},mockName=s=>{const [,a,b]=String(s).split('-');return `${MOCKN[a]||'Mock test'} · ${b||''}`};
 const actLabel=r=>/^work-/.test(r.kind)?`Class page: ${esc(r.kind.slice(5))} · Week ${esc(r.week)}`:/^game-/.test(r.kind)?`Game: ${esc(r.kind.slice(5))} · Week ${esc(r.week)}`:({pre:'Pre-lesson check',quiz:'Review quiz',ticket:'Exit ticket',post:'Post-lesson task',inclass:'In-class activity',uts:'UTS',uas:'UAS'}[r.kind]||mockName(r.kind))+(r.week?` · Week ${esc(r.week)}`:'');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDate=s=>{if(!s)return '';const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
@@ -618,12 +626,12 @@ P.courses=()=>{
 <div class="grid g2"><div class="card" style="padding:0;overflow:hidden"><div style="height:120px;background:linear-gradient(135deg,#174b85,#76a9dc);color:#fff;padding:18px;font-size:30px" class="ipa">/θ/ /æ/ /ʃ/ /iː/</div>
 <div style="padding:18px"><span class="tag green">In progress</span><h2 style="margin-top:10px">${esc(st.course)}</h2><p class="muted small">${esc(st.code)} · ${esc(st.credits)} credits · ${esc(st.semester)} · ${esc(st.lecturer)}</p>
 <div style="display:flex;align-items:center;gap:10px"><div class="progress"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>
-<p class="small muted">Textbook: Collins, Mees &amp; Carley (2019), Practical English Phonetics and Phonology, 4th ed. <a href="${esc(st.recordings)}" target="_blank" rel="noopener">Companion recordings ${I('external-link')}</a></p>
+<p class="small muted">Textbook: Collins, Mees &amp; Carley (2019), Practical English Phonetics and Phonology, 4th ed. <a href="${esc(st.recordings)}" target="_blank" rel="noopener">Course recordings ${I('external-link')}</a></p>
 <button class="btn" data-go="learning" data-arg="${st.week}">Open course</button></div></div>
 <div class="card"><h2>${I('target-arrow')}Course learning outcomes</h2><ol style="margin:0;padding-left:20px">${CPMK.map(c=>`<li style="margin-bottom:6px">${c}</li>`).join('')}</ol></div></div>
 <div class="grid g2" style="margin-top:14px">
 <div class="card"><h2>${I('percentage')}Assessment</h2>${WEIGHTS.map(w=>`<div class="row"><span style="min-width:190px">${w[0]}</span><div class="progress"><i style="width:${w[1]*4}%"></i></div><b>${w[1]}%</b></div>`).join('')}</div>
-<div class="card"><h2>${I('clock-hour-4')}Each class (150 min)</h2>${PATTERN.map(p=>`<div class="row"><span class="grow">${p[0]}</span><span class="muted">${p[1]} min</span></div>`).join('')}</div></div>
+<div class="card"><h2>${I('clock-hour-4')}Each class (150 min)</h2>${[['Weeks with a quiz (3, 5, 7, 11, 13 and 15)',QPATTERN],['Other weeks',PATTERN]].map(([t,pl])=>`<details><summary style="cursor:pointer;font-weight:600;padding:10px 0">${t}</summary>${pl.map(p=>`<div class="row"><span class="grow">${p[0]}</span><span class="muted">${p[1]} min</span></div>`).join('')}</details>`).join('')}</div></div>
 <div class="card" style="margin-top:14px"><h2>${I('gavel')}Policies</h2>${POLICY.map(p=>`<div class="row"><div class="grow"><b>${p[0]}</b><small>${p[1]}</small></div></div>`).join('')}</div>`;
 };
 
@@ -632,10 +640,10 @@ P.learning=a=>{
   const st=B.settings,lec=ME.role==='lecturer';const n=Number(a||st.week);const w=B.weeks[n-1];
   const list=B.weeks.map(x=>{const locked=!lec&&Number(x.week)>st.week;return `<button class="wkbtn ${Number(x.week)===n?'on':''}" data-go="learning" data-arg="${x.week}" ${locked?'disabled':''}><b>${x.week}</b><span>${esc(x.title)}${locked?' · locked':''}</span></button>`}).join('');
   let body;
-  if(w.type==='exam')body=`<div class="card"><h2>${I('certificate')}${esc(w.title)}</h2><p>${esc(w.units)} · ${fmtDate(w.date)}</p><p class="muted">No weekly tasks this week. To prepare, try the mock tests.</p><button class="btn secondary" data-go="mock">${I('checklist')}Mock tests</button></div>`;
+  if(w.type==='exam')body=`<div class="card"><h2>${I('certificate')}${esc(w.title)}</h2><p>${esc(w.units)} · ${fmtDate(w.date)}</p><ul style="margin:6px 0 12px;padding-left:20px">${lines(w.topics).map(o=>`<li>${esc(o)}</li>`).join('')}</ul>${n===8?`<p class="muted">No weekly tasks this week. To prepare, try the mock midterm.</p><button class="btn secondary" data-go="mock">${I('checklist')}Mock midterm</button>`:'<p class="muted">No weekly tasks this week. Bring your project recording, transcription and mini-lesson.</p>'}</div>`;
   else{
     const cur=n===st.week,past=n<st.week;
-    const st2=k=>{if(PREVIEW)return '';const r=mine(k,n);if(r)return r.score!==''&&r.score!=null?`<span class="tag green">${esc(r.score)}/${esc(r.max)}</span>`:'<span class="tag green">Sent</span>';if(k==='post'&&hw(n))return hw(n).late?'<span class="tag orange">Late: 20% off</span>':'';if(k==='post'&&isMockWeek(n))return `<button class="btn sm" data-go="mock">Mock tests</button>`;if(past)return '<span class="tag grey">Closed</span>';return cur&&st.open[k]?'':'<span class="tag grey">Not open</span>'};
+    const st2=k=>{if(PREVIEW)return '';const r=mine(k,n);if(r)return r.score!==''&&r.score!=null?`<span class="tag green">${esc(r.score)}/${esc(r.max)}</span>`:'<span class="tag green">Sent</span>';if(k==='post'&&hw(n))return hw(n).late?'<span class="tag orange">Late: 20% off</span>':'';if(k==='quiz'&&!QUIZ_WEEKS.includes(n))return '<span class="tag grey">No quiz</span>';if(k==='post'&&isProjWeek(n))return '<span class="tag">Final project</span>';if(k==='post'&&isMockWeek(n))return `<button class="btn sm" data-go="mock">Mock midterm</button>`;if(past)return '<span class="tag grey">Closed</span>';return cur&&st.open[k]?'':'<span class="tag grey">Not open</span>'};
     const can=k=>PREVIEW?k!=='post':k==='post'?!!hw(n)&&!mine(k,n)&&!lec:(cur&&st.open[k]&&!mine(k,n)&&!lec);
     const set=k=>`${k}-${n}`;
     const tk=can('ticket')?`${keyRow('tk')}<input id="tk" class="ipa" placeholder="Type or tap symbols" autocomplete="off"><div id="tkerr" class="err"></div><button class="btn" data-a="ticket" style="margin-top:8px">Send</button>`:'';
@@ -650,7 +658,7 @@ P.learning=a=>{
 <div class="task"><div class="bubble">${I('microphone')}</div><div class="grow"><h3>5 · Post-lesson task</h3><p>${esc(w.post)}</p>${PREVIEW?'<p class="small">Students upload this on the Assignments page.</p>':''}</div>${PREVIEW?'':st2('post')}${can('post')?`<button class="btn sm" data-go="assignments" data-arg="${n}">Submit</button>`:''}</div>
 ${B.sets[set('practice')]&&(n<=st.week||lec)?`<div class="task"><div class="bubble">${I('barbell')}</div><div class="grow"><h3>Extra practice</h3><p>${B.sets[set('practice')]} questions · not graded · try as often as you like</p></div><button class="btn secondary sm" data-go="quiz" data-arg="${set('practice')}">Practise</button></div>`:''}</div>`;
   }
-  return `<div class="pagehead"><div><h1>Learning Room</h1><p>Weekly lessons, recordings, tasks and practice.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-go="mock">${I('checklist')}Mock tests</button><button class="btn secondary" data-go="ipa">${I('keyboard')}IPA keyboard</button></div></div>
+  return `<div class="pagehead"><div><h1>Learning Room</h1><p>Weekly lessons, recordings, tasks and practice.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-go="mock">${I('checklist')}Mock midterm</button><button class="btn secondary" data-go="ipa">${I('keyboard')}IPA keyboard</button></div></div>
 <div class="lr"><div class="weeklist">${list}</div><div>${body}</div></div>`;
 };
 
@@ -714,8 +722,8 @@ async function finishQuiz(btn){
   const rev=QZ.qs.map((q,i)=>{const it=r.items.find(x=>x.id===q.id);const ok=it.score>=1;return `<div class="review ipa"><b>${i+1}. ${esc(q.prompt)}</b><br>${ok?'Correct':(it.score>0?`Partly correct (${Math.round(it.score*100)}%) · `:'')+(ok?'':'Answer: '+esc(ansText(q,it)))}${it.explain?' · '+esc(it.explain):''}</div>`}).join('');
   $('qin').innerHTML=`<div style="text-align:center;padding-top:20px"><h2 style="font-size:42px;margin:0">${r.correct} / ${r.total}</h2><p>${QZ.xp} XP${r.preview?' · student view, not saved':''}</p></div>${rev}<p style="text-align:center"><button class="wbtn" data-go="learning" data-arg="${QZ.set.split('-')[1]}">Back to Learning Room</button></p>`;
 }
-P.mock=()=>`<div class="pagehead"><div><h1>Mock tests</h1><p>Practice for the UTS and UAS. Try each level as often as you like; your best score counts.</p></div><button class="btn ghost" data-go="learning">${I('arrow-left')}Back</button></div>
-${['mid','final'].map(m=>{const on=PREVIEW||(B.settings.mock||{})[m];return `<h2 style="font-size:19px;margin:18px 0 8px">${MOCKN[m]} <span class="tag ${on?'green':'grey'}">${on?'Open':m==='mid'?'Opens after class in Week 7':'Opens after class in Week 15'}</span></h2><div class="grid g3">${['easy','medium','hard'].map(l=>{const k=`mock-${m}-${l}`,n=B.sets[k]||0,rs=B.responses.filter(r=>r.kind===k),best=rs.length?Math.max(...rs.map(r=>Number(r.score))):null;return `<div class="card"><h2>${I(l==='easy'?'circle-number-1':l==='medium'?'circle-number-2':'circle-number-3')}${l[0].toUpperCase()+l.slice(1)}</h2><p class="muted small">${n} items</p>${best!=null?`<span class="tag green">Best ${best}/${n}</span> `:''}<button class="btn sm" data-go="quiz" data-arg="${k}" ${n&&on?'':'disabled'}>${best!=null?'Try again':'Start'}</button></div>`}).join('')}</div>`}).join('')}`;
+P.mock=()=>`<div class="pagehead"><div><h1>Mock midterm</h1><p>Practice for the UTS. Try each level as often as you like; your best score counts. The levels count together as one quiz, and a skipped level scores 0.</p></div><button class="btn ghost" data-go="learning">${I('arrow-left')}Back</button></div>
+${['mid'].map(m=>{const on=PREVIEW||(B.settings.mock||{})[m];return `<h2 style="font-size:19px;margin:18px 0 8px">${MOCKN[m]} <span class="tag ${on?'green':'grey'}">${on?'Open':'Opens after class in Week 7'}</span></h2><div class="grid g3">${['easy','medium','hard'].map(l=>{const k=`mock-${m}-${l}`,n=B.sets[k]||0,rs=B.responses.filter(r=>r.kind===k),best=rs.length?Math.max(...rs.map(r=>Number(r.score))):null;return `<div class="card"><h2>${I(l==='easy'?'circle-number-1':l==='medium'?'circle-number-2':'circle-number-3')}${l[0].toUpperCase()+l.slice(1)}</h2><p class="muted small">${n} items</p>${best!=null?`<span class="tag green">Best ${best}/${n}</span> `:''}<button class="btn sm" data-go="quiz" data-arg="${k}" ${n&&on?'':'disabled'}>${best!=null?'Try again':'Start'}</button></div>`}).join('')}</div>`}).join('')}`;
 P.ipa=()=>`<div class="pagehead"><div><h1>IPA keyboard</h1><p>GB symbols as in Collins, Mees &amp; Carley. Tap to type, then copy.</p></div><button class="btn ghost" data-go="learning">${I('arrow-left')}Back</button></div>
 <div class="card"><input id="ipaout" class="ipa" style="font-size:22px" placeholder="/ … /"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn secondary" data-a="ipacopy">${I('copy')}Copy</button><button class="btn ghost" data-a="ipaclear">${I('backspace')}Clear</button></div></div>
 <div class="card"><h2>Consonants</h2><div class="ipagrid ipa">${IPA_C.map(x=>`<button data-a="key" data-t="ipaout" data-k="${x[0]}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div></div>
@@ -730,7 +738,8 @@ P.assignments=a=>{
     if(PREVIEW){status='<span class="tag grey">Student view</span>'}
     else if(r&&r.score!==''&&r.score!=null){status='<span class="tag green">Graded</span>';act=`<button class="btn ghost sm" data-a="fb" data-id="${esc(r.id)}">Feedback</button>`}
     else if(r){status='<span class="tag">Submitted</span>'}
-    else if(isMockWeek(n)){status='<span class="tag">Mock tests</span>';act=`<button class="btn ghost sm" data-go="mock">Open mock tests</button>`}
+    else if(isMockWeek(n)){status='<span class="tag">Mock midterm</span>';act=`<button class="btn ghost sm" data-go="mock">Open mock midterm</button>`}
+    else if(isProjWeek(n)){status='<span class="tag">Final project</span>'}
     else if(hw(n)){status=hw(n).late?'<span class="tag orange">Late: 20% off</span>':'<span class="tag orange">Open</span>';act=`<button class="btn sm" data-a="openSubmit" data-w="${n}">Submit work</button>`}
     else if(n<st.week)status='<span class="tag red">Missed</span>';else status='<span class="tag grey">Not open</span>';
     return `<tr><td><b>Week ${n}</b> · ${esc(w.title)}<div class="small muted">${esc(w.post)}</div></td><td>${nx.date?fmtDate(nx.date)+'<div class="small muted">before class</div>':'—'}</td><td>${status}</td><td class="n">${r&&r.score!==''&&r.score!=null?esc(r.score)+'/16':'—'}</td><td>${act}</td></tr>`;
@@ -771,14 +780,14 @@ ${p.replies.map(r=>`<div class="reply"><div class="meta">${esc(r.name)}${r.role=
 /* ---------- grades ---------- */
 P.grades=async()=>{
   const [g,aps]=await Promise.all([getData('grades','grades'),getData('myAppeals','myAppeals')]);
-  return `<div class="pagehead"><div><h1>Grades &amp; Learning Analytics</h1><p>Weighted as in the syllabus. Your lowest review quiz is dropped.</p></div></div>
+  return `<div class="pagehead"><div><h1>Grades &amp; Learning Analytics</h1><p>Weighted as in the syllabus. Your lowest review quiz is dropped. The mock midterm levels count together as one quiz.</p></div></div>
 <div class="stats"><div class="stat"><div class="bubble">${I('star')}</div><div><strong>${g.total==null?'–':g.total}</strong><span class="muted small">Grade so far</span></div></div>
 <div class="stat"><div class="bubble">${I('device-gamepad-2')}</div><div><strong>${g.quizzes.length}</strong><span class="muted small">Review quizzes</span></div></div>
-<div class="stat"><div class="bubble">${I('checklist')}</div><div><strong>${g.mocks.length}/6</strong><span class="muted small">Mock levels tried</span></div></div>
-<div class="stat"><div class="bubble">${I('flame')}</div><div><strong>${g.gamePoints||0}</strong><span class="muted small">Game points</span></div></div></div>
+<div class="stat"><div class="bubble">${I('checklist')}</div><div><strong>${g.mocks.length}/3</strong><span class="muted small">Mock levels tried</span></div></div>
+<div class="stat"><div class="bubble">${I('flame')}</div><div><strong>${g.gamePoints||0}</strong><span class="muted small">Practice points (not graded)</span></div></div></div>
 <div class="grid g2"><div class="card"><h2>${I('chart-bar')}Assessment breakdown</h2>${g.components.map(c=>`<div class="row"><span style="min-width:140px">${c.label} <span class="muted small">${c.weight}%</span></span><div class="progress"><i style="width:${c.value||0}%"></i></div><b style="min-width:42px;text-align:right">${c.value==null?'–':c.value}</b></div>`).join('')}</div>
-<div class="card"><h2>${I('device-gamepad-2')}Review quizzes</h2>${g.quizzes.map(q=>`<div class="row"><span class="grow">Week ${q.week}</span><b>${q.pct}%</b>${q.week===g.dropped?'<span class="tag grey">dropped</span>':''}<button class="btn ghost sm" data-a="appeal" data-item="Week ${q.week} review quiz">Appeal</button></div>`).join('')||'<p class="muted">No quizzes yet.</p>'}<div id="apBox"></div></div></div>
-<div class="card" style="margin-top:14px"><h2>${I('message-report')}My appeals</h2>${aps.map(a=>`<div class="row"><div class="grow">${esc(a.item)}<small>${esc(a.reason)}</small>${a.reply?`<small><b>Lecturer:</b> ${esc(a.reply)}</small>`:''}</div><span class="tag ${a.status==='open'?'orange':a.status==='accepted'?'green':'red'}">${esc(a.status)}</span></div>`).join('')||'<p class="muted">None. Appeals must be made within three days.</p>'}
+<div class="card"><h2>${I('device-gamepad-2')}Review quizzes</h2>${g.quizzes.map(q=>`<div class="row"><span class="grow">Week ${q.week}</span><b>${q.pct}%</b>${q.week===g.dropped?'<span class="tag grey">dropped</span>':''}${q.canAppeal?`<button class="btn ghost sm" data-a="appeal" data-item="Week ${q.week} review quiz">Appeal</button>`:''}</div>`).join('')||'<p class="muted">No quizzes yet.</p>'}<div id="apBox"></div></div></div>
+<div class="card" style="margin-top:14px"><h2>${I('message-report')}My appeals</h2>${aps.map(a=>`<div class="row"><div class="grow">${esc(a.item)}<small>${esc(a.reason)}</small>${a.reply?`<small><b>Lecturer:</b> ${esc(a.reply)}</small>`:''}</div><span class="tag ${a.status==='open'?'orange':a.status==='accepted'?'green':'red'}">${esc(a.status)}</span></div>`).join('')||'<p class="muted">None. You can appeal a quiz mark for three days.</p>'}
 <button class="btn ghost sm" data-a="appeal" data-item="Other mark" style="margin-top:8px">Appeal another mark</button></div>`;
 };
 
@@ -839,9 +848,9 @@ async function nextStage(){
   try{
     if(nm==='Review quiz'){await call('setOpen',{key:'pre',value:false});if(B.sets['quiz-'+B.settings.week]){await call('setOpen',{key:'quiz',value:true});toast('Review quiz opened')}else toast('No review quiz questions for this week yet')}
     if(nm==='Midterm feedback')await call('setOpen',{key:'pre',value:false});
-    if(nm==='Micro-input')await call('setOpen',{key:'quiz',value:false});
+    if(nm==='Micro-input'){await call('setOpen',{key:'pre',value:false});await call('setOpen',{key:'quiz',value:false})}
     if(nm==='Exit ticket'){await call('setOpen',{key:'ticket',value:true});toast('Exit ticket opened')}
-    if(live.stage===0&&nm==='Exam'){live.run=false;toast('Exam time is over')}
+    if(live.stage===0&&isExam()){live.run=false;toast(Number(B.settings.week)===16?'Project session is over':'Exam time is over')}
     else if(live.stage===0){await call('setOpen',{key:'ticket',value:false});await call('setOpen',{key:'post',value:true});live.run=false;toast('Class ended · post-lesson task opened')}
   }catch(e){toast(e.message)}
   await refresh();if(view==='lecLive')render();
@@ -857,7 +866,7 @@ function editWeek(n){
 }
 
 let qKind='quiz',qWeek=null,qType='mcq';
-const KINDS=[['pre','Pre-lesson check (graded 0–2)'],['quiz','Review quiz (graded, in class)'],['practice','Extra practice (not graded)'],['mock-mid-easy','Mock midterm · easy'],['mock-mid-medium','Mock midterm · medium'],['mock-mid-hard','Mock midterm · hard'],['mock-final-easy','Mock final · easy'],['mock-final-medium','Mock final · medium'],['mock-final-hard','Mock final · hard']];
+const KINDS=[['pre','Pre-lesson check (graded 0–2)'],['quiz','Review quiz (graded, in class)'],['practice','Extra practice (not graded)'],['mock-mid-easy','Mock midterm · easy'],['mock-mid-medium','Mock midterm · medium'],['mock-mid-hard','Mock midterm · hard']];
 const curSet=()=>qKind.startsWith('mock')?qKind:`${qKind}-${qWeek}`;
 function typeFields(){
   const t=qType;
@@ -926,7 +935,7 @@ ${B.events.map(e=>`<div class="row"><div class="grow"><b>${esc(e.title)}</b><sma
 
 P.lecAppeals=async()=>{
   const aps=await getData('appeals','appeals');
-  return `<div class="pagehead"><div><h1>Appeals</h1><p>Students have three days to appeal a mark.</p></div>${back}</div>
+  return `<div class="pagehead"><div><h1>Appeals</h1><p>Students can appeal a quiz mark for three days after the quiz.</p></div>${back}</div>
 <div class="card">${aps.map(a=>`<div class="row"><div class="grow"><b>${esc(a.name)}</b> · ${esc(a.item)} · ${esc(a.ts)}<small>${esc(a.reason)}</small>${a.status==='open'?`<input id="ap_${esc(a.id)}" placeholder="Reply to the student (optional)" style="margin-top:6px">`:a.reply?`<small><b>Reply:</b> ${esc(a.reply)}</small>`:''}</div>${a.status==='open'?`<button class="btn sm" data-a="resolve" data-id="${esc(a.id)}" data-s="accepted">${I('check')}Accept</button><button class="btn ghost sm" data-a="resolve" data-id="${esc(a.id)}" data-s="rejected">${I('x')}Reject</button>`:`<span class="tag ${a.status==='accepted'?'green':'red'}">${esc(a.status)}</span>`}</div>`).join('')||'<p class="muted">No appeals.</p>'}</div>`;
 };
 
